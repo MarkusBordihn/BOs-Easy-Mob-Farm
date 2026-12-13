@@ -77,6 +77,10 @@ dependencies {
     modRuntimeOnly("curse.maven:jei-238222:${project.fabric_jei_mod}")
     modRuntimeOnly("curse.maven:mezzconfig-1689768:9048668")
   }
+  if (project.hasProperty('fabric_jade_mod') && project.fabric_jade_mod) {
+    modCompileOnlyApi("curse.maven:jade-324717:${project.fabric_jade_mod}")
+    modRuntimeOnly("curse.maven:jade-324717:${project.fabric_jade_mod}")
+  }
 
   // Bug Testing
   // modRuntimeOnly("curse.maven:polymer-551890:6012918")

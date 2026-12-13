@@ -45,6 +45,16 @@ public class MobFarmInventoryTest {
         helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
   }
 
+  public void testBreakingFarmDropsCardAndEnhancements(GameTestHelper helper) {
+    MobFarmInventoryTestHelper.testBreakingFarmDropsCardAndEnhancements(
+        helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
+  }
+
+  public void testAutomationReachesOnlyResultSlots(GameTestHelper helper) {
+    MobFarmInventoryTestHelper.testAutomationReachesOnlyResultSlots(
+        helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
+  }
+
   public void testBrokenFarmKeepsTierLevel(GameTestHelper helper) {
     MobFarmInventoryTestHelper.testBrokenFarmKeepsTierLevel(
         helper, ModBlocks.ANIMAL_PLAINS_FARM.get());

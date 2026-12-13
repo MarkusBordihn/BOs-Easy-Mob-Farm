@@ -61,6 +61,8 @@ public final class ModGameTests {
   private static final MenuSlotTest MENU_SLOT_TESTS = new MenuSlotTest();
   private static final MobCaptureCardDropTest MOB_CAPTURE_CARD_DROP_TESTS =
       new MobCaptureCardDropTest();
+  private static final MobCaptureCardDataStabilityTest MOB_CAPTURE_CARD_DATA_STABILITY_TESTS =
+      new MobCaptureCardDataStabilityTest();
   private static final MobCatcherTest MOB_CATCHER_TESTS = new MobCatcherTest();
   private static final MobFarmBlockEntityTest MOB_FARM_BLOCK_ENTITY_TESTS =
       new MobFarmBlockEntityTest();
@@ -245,6 +247,10 @@ public final class ModGameTests {
         MENU_SLOT_TESTS::testCardBinderDroppedBinderIgnoresFurtherClicks,
         STRUCTURE_3X3X3);
     register(
+        "menu_slot_card_binder_crafted_binders_get_random_title",
+        MENU_SLOT_TESTS::testCardBinderCraftedBindersGetRandomTitle,
+        STRUCTURE_3X3X3);
+    register(
         "mob_capture_card_drop_no_card_drop_with_zero_chance",
         MOB_CAPTURE_CARD_DROP_TESTS::testNoCardDropWithZeroChance,
         STRUCTURE_3X3X3);
@@ -293,6 +299,15 @@ public final class ModGameTests {
         MOB_CATCHER_TESTS::testCapturedMobCanBeReleased,
         STRUCTURE_3X3X3);
     register(
+        "mob_catcher_breaking_catcher_keeps_the_mob_alive",
+        MOB_CATCHER_TESTS::testBreakingCatcherKeepsTheMobAlive,
+        STRUCTURE_3X3X3);
+    register(
+        "mob_capture_card_data_stability_recaptured_mob_keeps_card_data",
+        MOB_CAPTURE_CARD_DATA_STABILITY_TESTS::testRecapturedMobKeepsCardData,
+        STRUCTURE_3X3X3,
+        MobCaptureCardDataStabilityTestHelper.TICKS_ALIVE + DEFAULT_MAX_TICKS);
+    register(
         "mob_farm_block_entity_unknown_farm_type_tag_keeps_block_farm_type",
         MOB_FARM_BLOCK_ENTITY_TESTS::testUnknownFarmTypeTagKeepsBlockFarmType,
         STRUCTURE_3X3X3);
@@ -311,6 +326,10 @@ public final class ModGameTests {
     register(
         "mob_farm_block_entity_unknown_entity_capture_card_sets_error_status",
         MOB_FARM_BLOCK_ENTITY_TESTS::testUnknownEntityCaptureCardSetsErrorStatus,
+        STRUCTURE_3X3X3);
+    register(
+        "mob_farm_block_entity_overview_data_shows_working_captured_mob",
+        MOB_FARM_BLOCK_ENTITY_TESTS::testOverviewDataShowsWorkingCapturedMob,
         STRUCTURE_3X3X3);
     register(
         "mob_farm_block_items_tier0mob_farm_template",
@@ -599,6 +618,14 @@ public final class ModGameTests {
         MOB_FARM_INVENTORY_TESTS::testHopperAboveCannotInsert,
         STRUCTURE_3X3X3);
     register(
+        "mob_farm_inventory_breaking_farm_drops_card_and_enhancements",
+        MOB_FARM_INVENTORY_TESTS::testBreakingFarmDropsCardAndEnhancements,
+        STRUCTURE_3X3X3);
+    register(
+        "mob_farm_inventory_automation_reaches_only_result_slots",
+        MOB_FARM_INVENTORY_TESTS::testAutomationReachesOnlyResultSlots,
+        STRUCTURE_3X3X3);
+    register(
         "mob_variant_data_pillager_variant_detection",
         MOB_VARIANT_DATA_TESTS::testPillagerVariantDetection,
         STRUCTURE_3X3X3);
@@ -855,6 +882,10 @@ public final class ModGameTests {
         "item_capability_extraction",
         ItemCapabilityTest::testItemCapabilityExtraction,
         STRUCTURE_3X3X3);
+    register(
+        "item_capability_reaches_only_result_slots",
+        ItemCapabilityTest::testItemCapabilityReachesOnlyResultSlots,
+        STRUCTURE_3X3X3);
   }
 
   private ModGameTests() {}
@@ -869,9 +900,13 @@ public final class ModGameTests {
 
   private static void register(
       String name, Consumer<GameTestHelper> testFunction, Identifier structure) {
+    register(name, testFunction, structure, DEFAULT_MAX_TICKS);
+  }
+
+  private static void register(
+      String name, Consumer<GameTestHelper> testFunction, Identifier structure, int maxTicks) {
     TEST_ENTRIES.add(
-        new TestEntry(
-            TEST_FUNCTIONS.register(name, () -> testFunction), structure, DEFAULT_MAX_TICKS));
+        new TestEntry(TEST_FUNCTIONS.register(name, () -> testFunction), structure, maxTicks));
   }
 
   @SubscribeEvent

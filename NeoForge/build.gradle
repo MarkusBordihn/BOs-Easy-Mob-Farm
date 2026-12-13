@@ -79,6 +79,10 @@ dependencies {
     compileOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
     runtimeOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
   }
+  if (project.hasProperty('neoforge_jade_mod') && project.neoforge_jade_mod) {
+    compileOnly "curse.maven:jade-324717:${project.neoforge_jade_mod}"
+    runtimeOnly "curse.maven:jade-324717:${project.neoforge_jade_mod}"
+  }
 
   // Immersive Engineering: Integration
   // runtimeOnly "curse.maven:immersive-engineering-231951:5828000"

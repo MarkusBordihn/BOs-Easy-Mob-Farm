@@ -20,6 +20,7 @@
 package de.markusbordihn.easymobfarm.data.capture;
 
 import de.markusbordihn.easymobfarm.config.MobCaptureCardConfig;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
@@ -40,6 +41,7 @@ public class MobEntityData {
           "Dead",
           "DeathTime",
           "FallDistance",
+          "fall_distance",
           "FallFlying",
           "Fire",
           "HurtByTimestamp",
@@ -82,7 +84,62 @@ public class MobEntityData {
           "Silent",
           "Temper",
           "TicksFrozen",
-          "UUID");
+          "UUID",
+          "active_effects",
+          "anchor_pos",
+          "anger",
+          "attributes",
+          "anger_end_time",
+          "angry_at",
+          "AttachFace",
+          "AttackTick",
+          "CannotEnterHiveTicks",
+          "CannotHunt",
+          "ConversionPlayer",
+          "ConversionTime",
+          "CropsGrownSincePollination",
+          "Crouching",
+          "DespawnDelay",
+          "DuplicationCooldown",
+          "flower_pos",
+          "FoodLevel",
+          "GotFish",
+          "HasStung",
+          "Gossips",
+          "hive_pos",
+          "home_pos",
+          "home_radius",
+          "last_hurt_by_mob",
+          "last_hurt_by_player",
+          "last_hurt_by_player_memory_time",
+          "LastGossipDecay",
+          "LastRestock",
+          "leash",
+          "Lifetime",
+          "listener",
+          "Moistness",
+          "Peek",
+          "PuffState",
+          "RestocksToday",
+          "RoarTick",
+          "Sitting",
+          "Sleeping",
+          "sleeping_pos",
+          "SpellTicks",
+          "StrayConversionTime",
+          "StunTick",
+          "ticks_since_last_hurt_by_mob",
+          "TicksSincePollination",
+          "Trusted",
+          "wander_target",
+          "wasOnGround");
+
+  protected static final Map<EntityType<?>, Set<String>> SAFE_TO_REMOVE_ENTITY_TYPE_TAGS =
+      Map.of(EntityType.ARMADILLO, Set.of("scute_time", "state"));
+
+  protected static final Set<String> REMOVE_WHEN_EMPTY_LOADER_TAGS =
+      Set.of(
+          "ForgeCaps", "ForgeData", "NeoForgeData", "neoforge:attachments", "fabric:attachments");
 
   private MobEntityData() {}
 
@@ -145,11 +202,17 @@ public class MobEntityData {
     return cleanedCompoundTag;
   }
 
-  public static CompoundTag removeSafeToRemoveMobCaptureCardTags(CompoundTag compoundTag) {
+  public static CompoundTag removeSafeToRemoveMobCaptureCardTags(
+      EntityType<?> entityType, CompoundTag compoundTag) {
+    Set<String> entityTypeTags = SAFE_TO_REMOVE_ENTITY_TYPE_TAGS.getOrDefault(entityType, Set.of());
     CompoundTag cleanedCompoundTag = new CompoundTag();
     for (String key : compoundTag.keySet()) {
       if (SAFE_TO_REMOVE_MOB_CAPTURE_CARD_TAGS.contains(key)
-          || MobCaptureCardConfig.additionalCardTagsToRemove.contains(key)) {
+          || entityTypeTags.contains(key)
+          || MobCaptureCardConfig.additionalCardTagsToRemove.contains(key)
+          || (REMOVE_WHEN_EMPTY_LOADER_TAGS.contains(key)
+              && compoundTag.get(key) instanceof CompoundTag loaderData
+              && loaderData.isEmpty())) {
         continue;
       }
 
