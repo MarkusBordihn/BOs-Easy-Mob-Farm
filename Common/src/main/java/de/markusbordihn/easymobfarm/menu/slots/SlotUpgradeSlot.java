@@ -35,7 +35,8 @@ public class SlotUpgradeSlot extends MobFarmSlot {
   private final MobFarmMenu menu;
 
   public SlotUpgradeSlot(MobFarmMenu menu, Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    // AbstractContainerScreen#setSlotWidgets: a section shared with FilterSlot covers the buttons.
+    super(container, index, x, y, Section.EQUIPMENT);
     this.menu = menu;
   }
 

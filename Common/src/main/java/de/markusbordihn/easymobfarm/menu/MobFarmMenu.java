@@ -299,7 +299,8 @@ public class MobFarmMenu extends AbstractContainerMenu {
             this.playerInventory,
             column + row * 9 + 9,
             PLAYER_INVENTORY_SLOT_X + column * 18,
-            PLAYER_INVENTORY_SLOT_Y + row * 18));
+            PLAYER_INVENTORY_SLOT_Y + row * 18,
+            Slot.Section.INVENTORY));
       }
     }
   }
@@ -311,7 +312,8 @@ public class MobFarmMenu extends AbstractContainerMenu {
           this.playerInventory,
           column,
           PLAYER_HOTBAR_SLOT_X + column * 18,
-          PLAYER_HOTBAR_SLOT_Y));
+          PLAYER_HOTBAR_SLOT_Y,
+          Slot.Section.HOTBAR));
     }
   }
 

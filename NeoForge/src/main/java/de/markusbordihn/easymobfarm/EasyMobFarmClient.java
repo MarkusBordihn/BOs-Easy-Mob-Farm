@@ -38,11 +38,11 @@ public class EasyMobFarmClient {
   public EasyMobFarmClient(IEventBus modEventBus) {
     log.info("Initializing {} (NeoForge-Client) ...", Constants.MOD_NAME);
 
-    modEventBus.addListener(ClientRenderer::registerBlockEntityRenderers);
-    modEventBus.addListener(ClientScreens::registerScreens);
+    ClientRenderer.registerBlockEntityRenderers(modEventBus);
+    ClientScreens.registerScreens(modEventBus);
     ModTabs.CREATIVE_TABS.register(modEventBus);
 
     log.debug("{} Item Properties ...", Constants.LOG_REGISTER_PREFIX);
-    ModItemProperties.registerItemProperties();
+    ModItemProperties.registerItemProperties(modEventBus);
   }
 }

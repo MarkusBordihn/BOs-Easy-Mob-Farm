@@ -26,7 +26,9 @@ import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmSlot;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmSlots;
 import de.markusbordihn.easymobfarm.data.mobfarm.RedstoneMode;
 import de.markusbordihn.easymobfarm.item.MobFarmBlockItem;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -182,6 +184,63 @@ public class MobFarmInventoryTestHelper {
     helper.assertTrue(
       droppedDiamondCount == 5,
       "Expected 5 buffered diamonds to drop, but found " + droppedDiamondCount);
+    helper.succeed();
+  }
+
+  public static void testBreakingFarmDropsCardAndEnhancements(GameTestHelper helper, Block block) {
+    MobFarmBlockEntity mobFarmBlockEntity = placeMobFarm(helper, block, FARM_POSITION);
+    ItemStack captureCard =
+      MobCaptureManager.getMobCaptureCardItem(EntityTypes.CHICKEN, helper.getLevel());
+    mobFarmBlockEntity.setItem(MobFarmSlot.CAPTURED_MOB.index(), captureCard.copy());
+    mobFarmBlockEntity.setItem(
+      MobFarmSlots.ENHANCEMENT_ITEM_SLOTS.get(0).index(),
+      new ItemStack(de.markusbordihn.easymobfarm.item.Items.LOOT_ENHANCEMENT));
+
+    helper.destroyBlock(FARM_POSITION);
+
+    int droppedCardCount = countItemEntities(helper, FARM_POSITION, captureCard.getItem());
+    int droppedEnhancementCount =
+      countItemEntities(
+        helper, FARM_POSITION, de.markusbordihn.easymobfarm.item.Items.LOOT_ENHANCEMENT);
+    helper.assertTrue(
+      droppedCardCount == 1 && droppedEnhancementCount == 1,
+      "Expected the card and the enhancement to drop once, but found "
+        + droppedCardCount
+        + " cards and "
+        + droppedEnhancementCount
+        + " enhancements");
+    helper.succeed();
+  }
+
+  public static void testAutomationReachesOnlyResultSlots(GameTestHelper helper, Block block) {
+    MobFarmBlockEntity mobFarmBlockEntity = placeMobFarm(helper, block, FARM_POSITION);
+    Set<Integer> resultSlotIndexes = new HashSet<>();
+    MobFarmSlots.RESULT_SLOTS.forEach(resultSlot -> resultSlotIndexes.add(resultSlot.index()));
+    ItemStack captureCard =
+      MobCaptureManager.getMobCaptureCardItem(EntityTypes.CHICKEN, helper.getLevel());
+
+    for (Direction direction : Direction.values()) {
+      for (int slotIndex : mobFarmBlockEntity.getSlotsForFace(direction)) {
+        helper.assertTrue(
+          resultSlotIndexes.contains(slotIndex),
+          "Side " + direction + " exposes the non-result slot " + slotIndex);
+        helper.assertFalse(
+          mobFarmBlockEntity.canPlaceItemThroughFace(slotIndex, captureCard, direction),
+          "Side " + direction + " accepts items into slot " + slotIndex);
+      }
+      helper.assertFalse(
+        mobFarmBlockEntity.canTakeItemThroughFace(
+          MobFarmSlot.CAPTURED_MOB.index(), captureCard, direction),
+        "Side " + direction + " allows taking the captured mob card");
+      for (MobFarmSlot enhancementSlot : MobFarmSlots.ENHANCEMENT_ITEM_SLOTS) {
+        helper.assertFalse(
+          mobFarmBlockEntity.canTakeItemThroughFace(
+            enhancementSlot.index(),
+            new ItemStack(de.markusbordihn.easymobfarm.item.Items.LOOT_ENHANCEMENT),
+            direction),
+          "Side " + direction + " allows taking enhancement slot " + enhancementSlot.index());
+      }
+    }
     helper.succeed();
   }
 

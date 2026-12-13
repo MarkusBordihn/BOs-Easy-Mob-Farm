@@ -87,8 +87,6 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
   private static final ItemStack REDSTONE_MODE_ICON_ENABLE_ON_SIGNAL = new ItemStack(Items.LEVER);
   private static final ItemStack REDSTONE_MODE_ICON_IGNORE = new ItemStack(Items.BARRIER);
   private final SlotHintRenderer slotHints = new SlotHintRenderer();
-  protected float xMouse;
-  protected float yMouse;
   protected Entity entity;
   protected int entityExperience;
   private List<Component> cachedLootTooltip;
@@ -132,7 +130,7 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
     };
   }
 
-  private static MutableComponent getRedstoneModeMessage(RedstoneMode redstoneMode) {
+  static MutableComponent getRedstoneModeMessage(RedstoneMode redstoneMode) {
     return TextComponent.getTranslatedTextRaw(
       Constants.TOOLTIP_FARM_PREFIX + "redstone_mode_" + redstoneMode.getId());
   }
@@ -152,17 +150,14 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
   }
 
   @Override
-  public void extractRenderState(
-    GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    this.xMouse = x;
-    this.yMouse = y;
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
     this.renderLockedSlot(guiGraphics);
     this.renderEntityType(guiGraphics);
     this.renderMobFarmProgress(guiGraphics);
     this.renderFarmTypeIcon(guiGraphics);
     this.renderLootIcon(guiGraphics);
-    this.extractTooltip(guiGraphics, x, y);
+    this.renderFarmTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
   }
 
   @Override
@@ -219,7 +214,7 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+  protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
     this.theme.getRenderer().renderLabels(guiGraphics, this.font, this.title);
   }
 
@@ -289,7 +284,7 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
       this.theme
         .getRenderer()
         .entityPreview()
-        .render(guiGraphics, this.entity, this.leftPos, this.topPos, this.xMouse, this.yMouse);
+        .render(guiGraphics, this.entity, this.leftPos, this.topPos);
     } else {
       if (this.entityExperience > 0) {
         this.entityExperience = 0;
@@ -308,10 +303,7 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
     }
   }
 
-  @Override
-  public void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-    super.extractTooltip(guiGraphics, mouseX, mouseY);
-
+  private void renderFarmTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
     MobFarmType mobFarmType = this.getMenu().getMobFarmType();
     boolean isAdvanced = Minecraft.getInstance().options.advancedItemTooltips;
 

@@ -54,6 +54,12 @@ public class MobFarmBlockEntityTest {
   }
 
   @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
+  public void testOverviewDataShowsWorkingCapturedMob(GameTestHelper helper) {
+    MobFarmBlockEntityTestHelper.testOverviewDataShowsWorkingCapturedMob(
+      helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
+  }
+
+  @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
   public void testUnknownEntityCaptureCardSetsErrorStatus(GameTestHelper helper) {
     MobFarmBlockEntityTestHelper.testUnknownEntityCaptureCardSetsErrorStatus(
       helper, ModBlocks.ANIMAL_PLAINS_FARM.get());

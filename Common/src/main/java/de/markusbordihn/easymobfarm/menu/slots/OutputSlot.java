@@ -28,7 +28,7 @@ public class OutputSlot extends MobFarmSlot {
   private boolean isActive = true;
 
   public OutputSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Section.RESULT);
   }
 
   @Override

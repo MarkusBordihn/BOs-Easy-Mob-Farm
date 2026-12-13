@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LSL",
+    "LBL",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "minecraft:ender_pearl",
+    "B": "minecraft:book"
+  },
+  "result": {
+    "id": "easy_mob_farm:end_card_binder"
+  }
+}

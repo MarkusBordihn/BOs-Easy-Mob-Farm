@@ -39,6 +39,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.ItemLike;
 
 public record MobFarmLootDisplay(
@@ -160,9 +161,9 @@ public record MobFarmLootDisplay(
     private static Map<EntityType<?>, ItemStack> byEntityType() {
       Map<EntityType<?>, ItemStack> spawnEggs = new HashMap<>();
       for (Item item : BuiltInRegistries.ITEM) {
-        if (item instanceof SpawnEggItem spawnEggItem) {
+        if (item instanceof SpawnEggItem) {
           ItemStack spawnEgg = new ItemStack(item);
-          EntityType<?> entityType = spawnEggItem.getType(spawnEgg);
+          EntityType<?> entityType = TypedEntityData.getType(spawnEgg);
           if (entityType != null) {
             spawnEggs.putIfAbsent(entityType, spawnEgg);
           }

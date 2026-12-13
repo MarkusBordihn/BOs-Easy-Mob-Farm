@@ -109,7 +109,8 @@ public class CardBinderMenu extends AbstractContainerMenu {
             playerInventory,
             col + row * 9 + 9,
             PLAYER_INV_X + col * 18,
-            PLAYER_INV_Y + row * 18));
+            PLAYER_INV_Y + row * 18,
+            Slot.Section.INVENTORY));
       }
     }
 
@@ -118,7 +119,8 @@ public class CardBinderMenu extends AbstractContainerMenu {
         this.binderInventorySlot = col;
         this.lockedSlotIndex = CONTAINER_SIZE + 27 + col;
         this.addSlot(
-          new Slot(playerInventory, col, PLAYER_INV_X + col * 18, PLAYER_HOTBAR_Y) {
+          new Slot(
+            playerInventory, col, PLAYER_INV_X + col * 18, PLAYER_HOTBAR_Y, Slot.Section.HOTBAR) {
             @Override
             public boolean mayPickup(Player player) {
               return false;
@@ -130,7 +132,9 @@ public class CardBinderMenu extends AbstractContainerMenu {
             }
           });
       } else {
-        this.addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * 18, PLAYER_HOTBAR_Y));
+        this.addSlot(
+          new Slot(
+            playerInventory, col, PLAYER_INV_X + col * 18, PLAYER_HOTBAR_Y, Slot.Section.HOTBAR));
       }
     }
   }
@@ -246,7 +250,7 @@ public class CardBinderMenu extends AbstractContainerMenu {
     private final int slotIndex;
 
     CardSlot(CardBinderMenu menu, Container container, int index, int x, int y) {
-      super(container, index, x, y);
+      super(container, index, x, y, Section.CONTAINER);
       this.menu = menu;
       this.slotIndex = index;
     }

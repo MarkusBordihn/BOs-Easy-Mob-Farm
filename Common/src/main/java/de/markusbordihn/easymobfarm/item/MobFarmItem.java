@@ -47,7 +47,9 @@ public class MobFarmItem extends Item {
       List<FormattedText> lines =
         Minecraft.getInstance().font.getSplitter().splitLines(component, 200, Style.EMPTY);
       for (FormattedText line : lines) {
-        tooltipConsumer.accept(Component.literal(line.getString()).withStyle(formatting));
+        tooltipConsumer.accept(
+          Component.literal(line.getString(FormattedText.DEFAULT_MAX_ITERATION))
+            .withStyle(formatting));
       }
     } else {
       tooltipConsumer.accept(component.copy().withStyle(formatting));

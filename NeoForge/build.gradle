@@ -81,6 +81,9 @@ dependencies {
     compileOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
     runtimeOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
   }
+  if (project.hasProperty('neoforge_mezz_config_mod') && project.neoforge_mezz_config_mod) {
+    runtimeOnly "curse.maven:mezzconfig-1689768:${project.neoforge_mezz_config_mod}"
+  }
 
   // Bug Testing
   if (project.hasProperty('neoforge_pipez_mod') && project.neoforge_pipez_mod) {

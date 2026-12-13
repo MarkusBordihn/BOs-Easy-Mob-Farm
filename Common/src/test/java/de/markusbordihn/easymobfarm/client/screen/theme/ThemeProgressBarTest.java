@@ -20,7 +20,7 @@
 package de.markusbordihn.easymobfarm.client.screen.theme;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -46,7 +46,7 @@ class ThemeProgressBarTest {
 
     Mockito.verify(graphics)
       .blit(
-        RenderPipelines.GUI_TEXTURED, TEXTURE, 129, 95, 0.0F, 244.0F, width, 7, 256, 256);
+        GuiPipeline.TEXTURED, TEXTURE, 129, 95, 0.0F, 244.0F, width, 7, 256, 256);
   }
 
   @ParameterizedTest
@@ -64,7 +64,7 @@ class ThemeProgressBarTest {
 
     Mockito.verify(graphics)
       .blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         TEXTURE,
         208,
         100 - height,
@@ -89,6 +89,6 @@ class ThemeProgressBarTest {
 
     Mockito.verify(graphics)
       .blit(
-        RenderPipelines.GUI_TEXTURED, TEXTURE, 126, 80, (float) u, (float) v, 28, 26, 256, 256);
+        GuiPipeline.TEXTURED, TEXTURE, 126, 80, (float) u, (float) v, 28, 26, 256, 256);
   }
 }

@@ -22,23 +22,27 @@ package de.markusbordihn.easymobfarm.client.renderer;
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.block.ModBlocks;
 import de.markusbordihn.easymobfarm.client.renderer.blockentity.MobFarmBlockEntityRenderer;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ClientRenderer {
 
   public static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+    DependentDeferredRegister.createBlockEntityRenderers(Constants.MOD_ID);
 
   protected ClientRenderer() {
   }
 
-  public static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+  public static void registerBlockEntityRenderers(IEventBus modEventBus) {
     log.debug("{} Block Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
-    event.registerBlockEntityRenderer(
-      ModBlocks.CREATIVE_MOB_FARM_ENTITY.get(), MobFarmBlockEntityRenderer::new);
-    event.registerBlockEntityRenderer(
-      ModBlocks.MOB_FARM_ENTITY.get(), MobFarmBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.registerRenderer(
+      ModBlocks.CREATIVE_MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.registerRenderer(
+      ModBlocks.MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.register(modEventBus);
   }
 }

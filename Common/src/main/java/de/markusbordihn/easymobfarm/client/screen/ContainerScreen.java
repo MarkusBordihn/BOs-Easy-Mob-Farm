@@ -52,13 +52,14 @@ public class ContainerScreen<T extends MobFarmMenu> extends AbstractContainerScr
     // Core Positions
     this.topPos = ((this.height - this.imageHeight) / 2) + 2;
     this.leftPos = (this.width - this.imageWidth) / 2;
+    this.updateSlotWidgets();
   }
 
   @Override
-  public void extractRenderState(
-    GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    this.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
-    super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    this.renderBg(
+      guiGraphics, guiGraphics.partialTicks(), guiGraphics.mouseX(), guiGraphics.mouseY());
+    super.extractRenderState(guiGraphics);
   }
 
   protected void renderBg(

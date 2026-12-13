@@ -19,8 +19,40 @@
 
 package de.markusbordihn.easymobfarm.client.renderer;
 
+import de.markusbordihn.easymobfarm.Constants;
+import de.markusbordihn.easymobfarm.block.ModBlocks;
+import de.markusbordihn.easymobfarm.client.renderer.blockentity.MobFarmBlockEntityRenderer;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class ClientRenderer {
 
+  public static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<BlockEntityRendererProvider<?, ?>> BLOCK_ENTITY_RENDERERS =
+    DeferredRegister.create(ClientRegistries.BLOCK_ENTITY_RENDERER, Constants.MOD_ID);
+
   protected ClientRenderer() {
+  }
+
+  public static void registerBlockEntityRenderers(BusGroup modBusGroup) {
+    log.info("{} Block Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
+
+    registerRenderer(ModBlocks.CREATIVE_MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    registerRenderer(ModBlocks.MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.register(modBusGroup);
+  }
+
+  private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerRenderer(
+    RegistryObject<? extends BlockEntityType<? extends T>> blockEntityType,
+    BlockEntityRendererProvider<T, S> provider) {
+    BLOCK_ENTITY_RENDERERS.register(blockEntityType.getId().getPath(), () -> provider);
   }
 }

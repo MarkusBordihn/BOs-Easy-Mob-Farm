@@ -69,6 +69,10 @@ public class LootManagerTest {
     LootManagerTestHelper.testExperienceEnhancementDropsExperienceBottles(helper);
   }
 
+  public void testHostileMobLootOnPeaceful(GameTestHelper helper) {
+    LootManagerTestHelper.testHostileMobLootOnPeaceful(helper);
+  }
+
   public void testAllEnhancementsWorkForProblemMobs(GameTestHelper helper) {
     LootManagerTestHelper.testAllEnhancementsWorkForProblemMobs(helper);
   }

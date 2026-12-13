@@ -19,15 +19,15 @@
 
 package de.markusbordihn.easymobfarm.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.commands.Command;
 import de.markusbordihn.easymobfarm.debug.DebugManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.BooleanArgument;
 
 public class DebugCommand extends Command {
 
@@ -36,16 +36,16 @@ public class DebugCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("debug")
-      .requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+      .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
       .then(
         Commands.literal("log")
           .then(
-            Commands.argument("enable", BoolArgumentType.bool())
+            Commands.argument("enable", BooleanArgument.bool())
               .executes(
                 context ->
                   setDebug(
                     context.getSource(),
-                    BoolArgumentType.getBool(context, "enable")))));
+                    BooleanArgument.getBool(context, "enable")))));
   }
 
   public static int setDebug(CommandSourceStack context, boolean enable) {

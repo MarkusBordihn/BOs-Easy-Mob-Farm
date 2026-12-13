@@ -30,8 +30,8 @@ public class MobFarmSlot extends Slot {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
 
-  public MobFarmSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+  public MobFarmSlot(Container container, int index, int x, int y, Section section) {
+    super(container, index, x, y, section);
   }
 
   public Component getTooltip() {

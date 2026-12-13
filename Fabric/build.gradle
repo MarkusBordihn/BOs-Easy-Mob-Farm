@@ -76,6 +76,9 @@ dependencies {
     compileOnlyApi("curse.maven:jei-238222:${project.fabric_jei_mod}")
     runtimeOnly("curse.maven:jei-238222:${project.fabric_jei_mod}")
   }
+  if (project.hasProperty('fabric_mezz_config_mod') && project.fabric_mezz_config_mod) {
+    runtimeOnly("curse.maven:mezzconfig-1689768:${project.fabric_mezz_config_mod}")
+  }
 
   // Bug Testing
 

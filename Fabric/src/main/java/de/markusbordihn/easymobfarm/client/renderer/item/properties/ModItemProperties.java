@@ -26,35 +26,40 @@ import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCa
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardEntityType;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardEntityVariant;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardRarity;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
 public class ModItemProperties {
 
   public static void registerItemProperties() {
-    ConditionalItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "has_mob_capture_data"),
       MobCatcherHasMobCaptureData.MAP_CODEC);
 
-    RangeSelectItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_farm_block_item_tier_level"),
       MobFarmBlockItemTierLevel.MAP_CODEC);
 
-    SelectItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_color"),
       MobCaptureCardEntityColor.TYPE);
 
-    SelectItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_type"),
       MobCaptureCardEntityType.TYPE);
 
-    SelectItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_variant"),
       MobCaptureCardEntityVariant.TYPE);
 
-    SelectItemModelProperties.ID_MAPPER.put(
+    Registry.register(
+      BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE,
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_rarity"),
       MobCaptureCardRarity.TYPE);
   }

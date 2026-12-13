@@ -22,7 +22,9 @@ package de.markusbordihn.easymobfarm;
 import cpw.mods.modlauncher.Launcher;
 import cpw.mods.modlauncher.api.IEnvironment;
 import de.markusbordihn.easymobfarm.block.ModBlocks;
+import de.markusbordihn.easymobfarm.client.renderer.ClientRenderer;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.ModItemProperties;
+import de.markusbordihn.easymobfarm.client.screen.ClientScreens;
 import de.markusbordihn.easymobfarm.compat.CompatHandler;
 import de.markusbordihn.easymobfarm.compat.CompatManager;
 import de.markusbordihn.easymobfarm.component.ModDataComponents;
@@ -113,7 +115,9 @@ public class EasyMobFarm {
     ModTabs.CREATIVE_TABS.register(modBusGroup);
 
     if (FMLEnvironment.dist.isClient()) {
-      ModItemProperties.registerItemProperties();
+      ModItemProperties.registerItemProperties(modBusGroup);
+      ClientRenderer.registerBlockEntityRenderers(modBusGroup);
+      ClientScreens.registerScreens(modBusGroup);
     }
   }
 }

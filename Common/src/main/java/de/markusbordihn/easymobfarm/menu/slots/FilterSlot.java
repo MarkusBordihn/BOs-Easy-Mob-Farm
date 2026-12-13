@@ -33,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
 public class FilterSlot extends MobFarmSlot {
 
   public FilterSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Section.CONTAINER);
   }
 
   @Override

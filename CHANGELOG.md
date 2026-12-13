@@ -1,9 +1,25 @@
-# Changelog for Easy Mob Farm 26.3
+# Changelog for Easy Mob Farm 26.4
 
 ## Note
 
 This change log includes the summarized changes. For the full changelog, please go to
 the [GitHub History][history] instead.
+
+### 11.2.0
+
+- Fixed #229 by removing more temporary mob data, such as anger and timers, so more cards stack.
+  Cards of mobs with other variants or equipment still form their own stacks.
+- Fixed #202 by adding a search field to the card binder that fades out non-matching cards.
+- Fixed other mods on Fabric taking the mob card and upgrades out of a mob farm.
+- Fixed mob catchers showing raw names such as "entity.minecraft.cow" instead of the mob name.
+- Fixed the Lucky Drop Farm letting mobs break free 4% of the time instead of the configured 5%.
+- Fixed farms with hostile mobs producing no drops and showing no mob on Peaceful difficulty.
+- Changed the mod to Minecraft 26.4.
+- Changed the card binder preview to fit every mob between its name and its details.
+- Added Nether and End card binders with their own cover and book design.
+- Added the rarities of the stored cards to the card binder tooltip.
+- Added a random name to every newly crafted card binder.
+- Improved mob cards, farm screens and item textures to be easier to recognize.
 
 ### 11.1.0
 

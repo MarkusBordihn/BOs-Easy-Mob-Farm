@@ -19,6 +19,7 @@
 
 package de.markusbordihn.easymobfarm.client.renderer.item.properties;
 
+import com.mojang.serialization.MapCodec;
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.conditional.MobCatcherHasMobCaptureData;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.numeric.MobFarmBlockItemTierLevel;
@@ -26,36 +27,45 @@ import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCa
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardEntityType;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardEntityVariant;
 import de.markusbordihn.easymobfarm.client.renderer.item.properties.select.MobCaptureCardRarity;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModItemProperties {
 
-  public static void registerItemProperties() {
-    ConditionalItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "has_mob_capture_data"),
-      MobCatcherHasMobCaptureData.MAP_CODEC);
+  private static final DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>>
+    CONDITIONAL_PROPERTIES =
+    DeferredRegister.create(
+      ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, Constants.MOD_ID);
+  private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>>
+    RANGE_SELECT_PROPERTIES =
+    DeferredRegister.create(
+      ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, Constants.MOD_ID);
+  private static final DeferredRegister<SelectItemModelProperty.Type<?, ?>> SELECT_PROPERTIES =
+    DeferredRegister.create(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, Constants.MOD_ID);
 
-    RangeSelectItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_farm_block_item_tier_level"),
-      MobFarmBlockItemTierLevel.MAP_CODEC);
+  private ModItemProperties() {
+  }
 
-    SelectItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_color"),
-      MobCaptureCardEntityColor.TYPE);
+  public static void registerItemProperties(IEventBus modEventBus) {
+    CONDITIONAL_PROPERTIES.register(
+      "has_mob_capture_data", () -> MobCatcherHasMobCaptureData.MAP_CODEC);
 
-    SelectItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_type"),
-      MobCaptureCardEntityType.TYPE);
+    RANGE_SELECT_PROPERTIES.register(
+      "mob_farm_block_item_tier_level", () -> MobFarmBlockItemTierLevel.MAP_CODEC);
 
-    SelectItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_entity_variant"),
-      MobCaptureCardEntityVariant.TYPE);
+    SELECT_PROPERTIES.register(
+      "mob_capture_card_entity_color", () -> MobCaptureCardEntityColor.TYPE);
+    SELECT_PROPERTIES.register("mob_capture_card_entity_type", () -> MobCaptureCardEntityType.TYPE);
+    SELECT_PROPERTIES.register(
+      "mob_capture_card_entity_variant", () -> MobCaptureCardEntityVariant.TYPE);
+    SELECT_PROPERTIES.register("mob_capture_card_rarity", () -> MobCaptureCardRarity.TYPE);
 
-    SelectItemModelProperties.ID_MAPPER.put(
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mob_capture_card_rarity"),
-      MobCaptureCardRarity.TYPE);
+    CONDITIONAL_PROPERTIES.register(modEventBus);
+    RANGE_SELECT_PROPERTIES.register(modEventBus);
+    SELECT_PROPERTIES.register(modEventBus);
   }
 }

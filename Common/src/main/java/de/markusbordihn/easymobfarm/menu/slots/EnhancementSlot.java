@@ -36,7 +36,7 @@ public class EnhancementSlot extends MobFarmSlot {
   private final int containerSlotIndex;
 
   public EnhancementSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Section.SECOND_INPUT);
     this.containerSlotIndex = index;
   }
 

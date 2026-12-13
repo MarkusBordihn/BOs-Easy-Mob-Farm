@@ -24,7 +24,7 @@ import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 
 public class CreativeMobFarmBlock extends MobFarmBlock {
@@ -41,7 +41,7 @@ public class CreativeMobFarmBlock extends MobFarmBlock {
         .requiresCorrectToolForDrops()
         .strength(5.0f)
         .lightLevel(MobFarmBlock::getLightLevel)
-        .sound(SoundType.METAL)
+        .sound(BlockSoundSets.METAL)
         .noOcclusion());
   }
 

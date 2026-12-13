@@ -21,7 +21,13 @@ package de.markusbordihn.easymobfarm.client.renderer;
 
 import de.markusbordihn.easymobfarm.block.ModBlocks;
 import de.markusbordihn.easymobfarm.client.renderer.blockentity.MobFarmBlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ClientRenderer {
 
@@ -29,8 +35,15 @@ public class ClientRenderer {
   }
 
   public static void registerBlockEntityRenderers() {
-    BlockEntityRenderers.register(
-      ModBlocks.CREATIVE_MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
-    BlockEntityRenderers.register(ModBlocks.MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    register(ModBlocks.CREATIVE_MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+    register(ModBlocks.MOB_FARM_ENTITY, MobFarmBlockEntityRenderer::new);
+  }
+
+  private static <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+    BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T, S> provider) {
+    Registry.register(
+      BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+      BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType),
+      provider);
   }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Markus Bordihn
+ * Copyright 2022 Markus Bordihn
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
  * associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -21,30 +21,38 @@ package de.markusbordihn.easymobfarm.client.screen;
 
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.menu.ModMenuTypes;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientScreens {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<MenuScreens.ScreenConstructor<?, ?>> MENU_SCREENS =
+    DeferredRegister.create(ClientRegistries.MENU_SCREEN, Constants.MOD_ID);
 
   protected ClientScreens() {
   }
 
-  @SubscribeEvent
-  public static void registerScreens(final FMLClientSetupEvent event) {
+  public static void registerScreens(BusGroup modBusGroup) {
     log.debug("{} Client Screens ...", Constants.LOG_REGISTER_PREFIX);
 
-    event.enqueueWork(
-      () -> {
-        MenuScreens.register(ModMenuTypes.MOB_FARM_MENU.get(), MobFarmScreenWrapper::new);
-        MenuScreens.register(ModMenuTypes.CARD_BINDER_MENU.get(), CardBinderScreenWrapper::new);
-      });
+    register(ModMenuTypes.MOB_FARM_MENU, MobFarmScreenWrapper::new);
+    register(ModMenuTypes.CARD_BINDER_MENU, CardBinderScreenWrapper::new);
+    MENU_SCREENS.register(modBusGroup);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+    RegistryObject<? extends MenuType<? extends M>> menuType,
+    MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    MENU_SCREENS.register(menuType.getId().getPath(), () -> screenConstructor);
   }
 }

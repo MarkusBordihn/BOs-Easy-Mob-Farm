@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,7 +64,8 @@ public class MobCaptureManager {
       return null;
     }
 
-    Entity entity = entityType.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+    Entity entity =
+      entityType.create(level, new EntitySpawnRequest(EntitySpawnReason.SPAWN_ITEM_USE, true));
     if (entity == null) {
       log.error("{} Unable to create entity {}!", LOG_PREFIX, entityType);
       return null;
@@ -106,7 +108,8 @@ public class MobCaptureManager {
     // Cleanup Mob Data for allowing better stackability.
     mobCaptureData =
       mobCaptureData.withData(
-        MobEntityData.removeSafeToRemoveMobCaptureCardTags(mobCaptureData.data()));
+        MobEntityData.removeSafeToRemoveMobCaptureCardTags(
+          mobCaptureData.entityType(), mobCaptureData.data()));
 
     // Set mob capture data to mob capture card item.
     ItemStack itemStack = new ItemStack(mobCaptureCardItem);
@@ -248,7 +251,8 @@ public class MobCaptureManager {
 
     MobCaptureData upgradedMobCaptureData =
       mobCaptureData.withData(
-        MobEntityData.removeSafeToRemoveMobCaptureCardTags(mobCaptureData.data()));
+        MobEntityData.removeSafeToRemoveMobCaptureCardTags(
+          mobCaptureData.entityType(), mobCaptureData.data()));
     if (upgradedMobCaptureData.equals(mobCaptureData)) {
       return false;
     }

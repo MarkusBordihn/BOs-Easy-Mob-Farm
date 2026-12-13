@@ -25,7 +25,7 @@ import de.markusbordihn.easymobfarm.block.entity.CreativeMobFarmBlockEntityWrapp
 import de.markusbordihn.easymobfarm.block.entity.MobFarmBlockEntity;
 import de.markusbordihn.easymobfarm.block.entity.MobFarmBlockEntityWrapper;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmType;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -37,7 +37,7 @@ public class ModBlocks {
   public static final DeferredRegister.Blocks BLOCKS =
     DeferredRegister.createBlocks(Constants.MOD_ID);
   public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
-    DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.MOD_ID);
+    DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Constants.MOD_ID);
 
   public static final DeferredBlock<Block> TIER_0_MOB_FARM_TEMPLATE =
     BLOCKS.register(

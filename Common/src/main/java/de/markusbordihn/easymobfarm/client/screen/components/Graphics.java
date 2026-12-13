@@ -20,7 +20,7 @@
 package de.markusbordihn.easymobfarm.client.screen.components;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class Graphics {
@@ -52,7 +52,7 @@ public class Graphics {
     int textureWidth,
     int textureHeight) {
     guiGraphics.blit(
-      RenderPipelines.GUI_TEXTURED,
+      GuiPipeline.TEXTURED,
       texture,
       x,
       y,
@@ -203,7 +203,7 @@ public class Graphics {
       return;
     }
     guiGraphics.blit(
-      RenderPipelines.GUI_TEXTURED,
+      GuiPipeline.TEXTURED,
       texture,
       x,
       y,

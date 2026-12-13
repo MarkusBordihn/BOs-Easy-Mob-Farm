@@ -21,7 +21,14 @@ package de.markusbordihn.easymobfarm.client.screen;
 
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.menu.ModMenuTypes;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -33,7 +40,15 @@ public class ClientScreens {
   }
 
   public static void registerScreens() {
-    MenuScreens.register(ModMenuTypes.MOB_FARM_MENU, MobFarmScreenWrapper::new);
-    MenuScreens.register(ModMenuTypes.CARD_BINDER_MENU, CardBinderScreenWrapper::new);
+    register(ModMenuTypes.MOB_FARM_MENU, MobFarmScreenWrapper::new);
+    register(ModMenuTypes.CARD_BINDER_MENU, CardBinderScreenWrapper::new);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+    MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    Registry.register(
+      BuiltInClientRegistries.MENU_SCREEN,
+      BuiltInRegistries.MENU.getKey(menuType),
+      screenConstructor);
   }
 }

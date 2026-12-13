@@ -20,9 +20,11 @@
 package de.markusbordihn.easymobfarm.gametest;
 
 import de.markusbordihn.easymobfarm.block.entity.MobFarmBlockEntity;
+import de.markusbordihn.easymobfarm.capture.MobCaptureManager;
 import de.markusbordihn.easymobfarm.component.DataComponents;
 import de.markusbordihn.easymobfarm.data.capture.MobCaptureData;
 import de.markusbordihn.easymobfarm.data.capture.MobColor;
+import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmOverviewData;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmSlot;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmStatus;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmType;
@@ -134,6 +136,32 @@ public class MobFarmBlockEntityTestHelper {
         assertUnusableCapturedMob(helper, blockEntity, MobFarmStatus.ERROR);
         blockEntity.setItem(MobFarmSlot.CAPTURED_MOB.index(), ItemStack.EMPTY);
         helper.succeed();
+      });
+  }
+
+  public static void testOverviewDataShowsWorkingCapturedMob(GameTestHelper helper, Block block) {
+    MobFarmBlockEntity blockEntity = placeMobFarm(helper, block);
+    if (blockEntity == null) {
+      helper.fail("Unable to place mob farm " + block + " for the overview data test.");
+      return;
+    }
+
+    blockEntity.setItem(
+      MobFarmSlot.CAPTURED_MOB.index(),
+      MobCaptureManager.createMobCaptureCard(
+        MobCaptureCardItem.getMobCaptureCardItem(), EntityTypes.CHICKEN));
+
+    helper.runAfterDelay(
+      PROCESSING_TICKS_DELAY,
+      () -> {
+        MobFarmOverviewData overviewData = MobFarmOverviewData.of(blockEntity);
+        GameTestHelpers.assertTrue(
+          helper,
+          "Overview data should show the working chicken farm, but found " + overviewData,
+          overviewData.capturedMobName().equals(EntityTypes.CHICKEN.getDescriptionId())
+            && overviewData.status() == MobFarmStatus.WORKING
+            && overviewData.progress() == blockEntity.getFarmProgress()
+            && overviewData.redstoneMode() == blockEntity.getRedstoneMode());
       });
   }
 

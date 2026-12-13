@@ -32,7 +32,7 @@ import net.minecraft.world.item.component.CustomData;
 public class CapturedMobSlot extends MobFarmSlot {
 
   public CapturedMobSlot(Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Section.INPUT);
   }
 
   @Override

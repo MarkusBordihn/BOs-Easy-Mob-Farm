@@ -21,7 +21,7 @@ package de.markusbordihn.easymobfarm.client.screen.theme;
 
 import de.markusbordihn.easymobfarm.client.renderer.manager.EntityScalingManager;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -45,9 +45,7 @@ public record EntityPreview(
     return Math.min(baseScale * this.scaleFactor, Math.min(widthScale, heightScale) * FIT_MARGIN);
   }
 
-  public void render(
-    GuiGraphicsExtractor guiGraphics, Entity entity, int leftPos, int topPos, float mouseX,
-    float mouseY) {
+  public void render(GuiGraphicsExtractor guiGraphics, Entity entity, int leftPos, int topPos) {
     if (!(entity instanceof LivingEntity livingEntity)) {
       return;
     }
@@ -66,7 +64,7 @@ public record EntityPreview(
       (topPos + this.anchorY - (areaTop + areaBottom) / 2.0F) / Math.max(MIN_ENTITY_SIZE, scale)
         - entityHeight / 2.0F;
 
-    InventoryScreen.extractEntityInInventoryFollowsMouse(
+    EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
       guiGraphics,
       areaLeft,
       areaTop,
@@ -74,8 +72,6 @@ public record EntityPreview(
       areaBottom,
       Math.round(scale),
       verticalOffset,
-      mouseX,
-      mouseY,
       livingEntity);
   }
 }

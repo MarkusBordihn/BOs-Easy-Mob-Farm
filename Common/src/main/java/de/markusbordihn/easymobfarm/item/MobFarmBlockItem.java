@@ -116,7 +116,9 @@ public class MobFarmBlockItem extends BlockItem {
       List<FormattedText> lines =
         Minecraft.getInstance().font.getSplitter().splitLines(farmDescription, 200, Style.EMPTY);
       for (FormattedText line : lines) {
-        tooltipConsumer.accept(Component.literal(line.getString()).withStyle(ChatFormatting.GRAY));
+        tooltipConsumer.accept(
+          Component.literal(line.getString(FormattedText.DEFAULT_MAX_ITERATION))
+            .withStyle(ChatFormatting.GRAY));
       }
     } else {
       tooltipConsumer.accept(farmDescription.copy().withStyle(ChatFormatting.GRAY));
