@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_nether_card_binder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["easy_mob_farm:nether_card_binder"]
+          }
+        ]
+      }
+    },
+    "has_blaze_powder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["minecraft:blaze_powder"]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_nether_card_binder", "has_blaze_powder"]
+  ],
+  "rewards": {
+    "recipes": ["easy_mob_farm:nether_card_binder"]
+  }
+}

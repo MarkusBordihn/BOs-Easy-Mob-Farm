@@ -21,11 +21,17 @@ package de.markusbordihn.easymobfarm.gametest;
 
 import de.markusbordihn.easymobfarm.block.ModBlocks;
 import de.markusbordihn.easymobfarm.block.entity.MobFarmBlockEntity;
+import de.markusbordihn.easymobfarm.capture.MobCaptureManager;
+import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmSlot;
 import de.markusbordihn.easymobfarm.data.mobfarm.MobFarmSlots;
 import de.markusbordihn.easymobfarm.item.ModBlockItems;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -91,6 +97,45 @@ public class ItemCapabilityTest {
           helper, "Inserting items from the side should not be possible.", insertedAmount == 0);
     }
 
+    helper.succeed();
+  }
+
+  public static void testItemCapabilityReachesOnlyResultSlots(GameTestHelper helper) {
+    BlockPos mobFarmPos = new BlockPos(1, 2, 1);
+    helper.setBlock(mobFarmPos, ModBlocks.ANIMAL_PLAINS_FARM.get());
+    MobFarmBlockEntity mobFarmBlockEntity =
+        helper.getBlockEntity(mobFarmPos, MobFarmBlockEntity.class);
+    mobFarmBlockEntity.setItem(
+        MobFarmSlot.CAPTURED_MOB.index(),
+        MobCaptureManager.getMobCaptureCardItem(EntityTypes.CHICKEN, helper.getLevel()));
+    mobFarmBlockEntity.setItem(
+        MobFarmSlots.ENHANCEMENT_ITEM_SLOTS.get(0).index(),
+        new ItemStack(de.markusbordihn.easymobfarm.item.Items.LOOT_ENHANCEMENT));
+    List<Direction> sides = new ArrayList<>(Arrays.asList(Direction.values()));
+    sides.add(null);
+
+    for (Direction side : sides) {
+      ResourceHandler<ItemResource> itemHandler =
+          helper
+              .getLevel()
+              .getCapability(Capabilities.Item.BLOCK, helper.absolutePos(mobFarmPos), side);
+      if (itemHandler == null) {
+        continue;
+      }
+
+      for (int slot = 0; slot < itemHandler.size(); slot++) {
+        GameTestHelpers.assertTrue(
+            helper,
+            "Side " + side + " exposes " + itemHandler.getResource(slot) + " in slot " + slot,
+            itemHandler.getResource(slot).isEmpty());
+      }
+      try (Transaction transaction = Transaction.openRoot()) {
+        int insertedAmount =
+            itemHandler.insert(ItemResource.of(new ItemStack(Items.FEATHER)), 1, transaction);
+        GameTestHelpers.assertTrue(
+            helper, "Side " + side + " accepts inserted items", insertedAmount == 0);
+      }
+    }
     helper.succeed();
   }
 }

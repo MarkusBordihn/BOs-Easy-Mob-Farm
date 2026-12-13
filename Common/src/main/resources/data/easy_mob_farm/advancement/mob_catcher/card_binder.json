@@ -21,7 +21,11 @@
       "conditions": {
         "items": [
           {
-            "items": ["easy_mob_farm:card_binder"]
+            "items": [
+              "easy_mob_farm:card_binder",
+              "easy_mob_farm:nether_card_binder",
+              "easy_mob_farm:end_card_binder"
+            ]
           }
         ]
       }

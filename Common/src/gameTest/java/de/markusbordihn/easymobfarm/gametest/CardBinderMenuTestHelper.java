@@ -23,11 +23,16 @@ import de.markusbordihn.easymobfarm.item.Items;
 import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderItem;
 import de.markusbordihn.easymobfarm.item.mobcapturecard.MobCaptureCardItem;
 import de.markusbordihn.easymobfarm.menu.CardBinderMenu;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 
 public class CardBinderMenuTestHelper {
@@ -38,6 +43,29 @@ public class CardBinderMenuTestHelper {
   private static final int CARD_COUNT = 3;
 
   private CardBinderMenuTestHelper() {}
+
+  public static void testCraftedBindersGetRandomTitle(GameTestHelper helper) {
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    for (Item binderItem :
+        List.of(Items.CARD_BINDER, Items.NETHER_CARD_BINDER, Items.END_CARD_BINDER)) {
+      ItemStack binderStack = new ItemStack(binderItem);
+      String defaultName = binderStack.getHoverName().getString();
+
+      binderStack.onCraftedBy(player, 1);
+
+      helper.assertTrue(
+          binderStack
+              .getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+              .copyTag()
+              .getInt(CardBinderItem.NBT_TITLE)
+              .isPresent(),
+          "Crafted " + defaultName + " got no title tag");
+      String titleKey = ((TranslatableContents) binderStack.getHoverName().getContents()).getKey();
+      helper.assertTrue(
+          titleKey.startsWith(binderItem.getDescriptionId() + ".title."),
+          "Crafted " + defaultName + " uses no title translation but " + titleKey);
+    }
+  }
 
   public static void testQuickMoveCardsFillOneBinderSlotEach(GameTestHelper helper) {
     Player player = helper.makeMockPlayer(GameType.SURVIVAL);

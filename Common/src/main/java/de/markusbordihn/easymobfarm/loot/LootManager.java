@@ -64,6 +64,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -256,7 +257,7 @@ public class LootManager {
       logLootFailure("Unable to get entity type from Mob Capture data", mobCaptureData);
       return NonNullList.create();
     }
-    Entity entity = entityType.create(level, EntitySpawnReason.EVENT);
+    Entity entity = entityType.create(level, new EntitySpawnRequest(EntitySpawnReason.EVENT, true));
     if (entity == null) {
       logLootFailure("Unable to create entity for Mob Capture data", mobCaptureData);
       return NonNullList.create();
@@ -295,7 +296,7 @@ public class LootManager {
       return List.of();
     }
     EntityType<?> entityType = mobCaptureData.entityType();
-    Entity entity = entityType.create(level, EntitySpawnReason.EVENT);
+    Entity entity = entityType.create(level, new EntitySpawnRequest(EntitySpawnReason.EVENT, true));
     if (entity == null) {
       return List.of();
     }

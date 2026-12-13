@@ -73,6 +73,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -374,9 +375,8 @@ public class MobFarmBlockEntity extends BaseContainerBlockEntity implements Worl
       return false;
     }
 
-    // 5% Bad lucky drop, spawn captured mob and remove item.
     int luckRoll = random.nextInt(100);
-    if (luckRoll > MobFarmConfig.luckyDropFarmLuckPercentage) {
+    if (luckRoll >= MobFarmConfig.luckyDropFarmLuckPercentage) {
       this.spawnEntity(mobCaptureData.entityType(), this.level, this.getBlockPos().above());
       this.removeItem(MobFarmSlot.CAPTURED_MOB.index(), 1);
       this.farmStatus = MobFarmStatus.IDLE;
@@ -895,7 +895,9 @@ public class MobFarmBlockEntity extends BaseContainerBlockEntity implements Worl
     MobCaptureData mobCaptureData = this.getMobCaptureData();
     EntityType<?> entityType = mobCaptureData != null ? mobCaptureData.entityType() : null;
     Entity entity =
-        entityType != null ? entityType.create(this.level, EntitySpawnReason.EVENT) : null;
+        entityType != null
+            ? entityType.create(this.level, new EntitySpawnRequest(EntitySpawnReason.EVENT, true))
+            : null;
     if (entity == null) {
       this.capturedMobExperience = 0;
       return;

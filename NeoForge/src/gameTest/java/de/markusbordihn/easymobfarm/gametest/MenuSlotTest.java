@@ -121,4 +121,9 @@ public class MenuSlotTest {
     CardBinderMenuTestHelper.testDroppedBinderIgnoresFurtherClicks(helper);
     helper.succeed();
   }
+
+  public void testCardBinderCraftedBindersGetRandomTitle(GameTestHelper helper) {
+    CardBinderMenuTestHelper.testCraftedBindersGetRandomTitle(helper);
+    helper.succeed();
+  }
 }

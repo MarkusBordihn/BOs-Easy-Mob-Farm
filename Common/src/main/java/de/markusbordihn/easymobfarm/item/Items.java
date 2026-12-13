@@ -21,6 +21,7 @@ package de.markusbordihn.easymobfarm.item;
 
 import de.markusbordihn.easymobfarm.data.enhancement.FrogCatalystType;
 import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderItem;
+import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderStyle;
 import de.markusbordihn.easymobfarm.item.consumables.MilkBottleItem;
 import de.markusbordihn.easymobfarm.item.mobcapturecard.BlankMobCaptureCardItem;
 import de.markusbordihn.easymobfarm.item.mobcapturecard.CreativeBlankMobCaptureCardItem;
@@ -124,7 +125,9 @@ public class Items {
 
   public static final Item MILK_BOTTLE = new MilkBottleItem();
 
-  public static final Item CARD_BINDER = new CardBinderItem();
+  public static final Item CARD_BINDER = new CardBinderItem(CardBinderStyle.OVERWORLD);
+  public static final Item NETHER_CARD_BINDER = new CardBinderItem(CardBinderStyle.NETHER);
+  public static final Item END_CARD_BINDER = new CardBinderItem(CardBinderStyle.END);
 
   private Items() {}
 }
