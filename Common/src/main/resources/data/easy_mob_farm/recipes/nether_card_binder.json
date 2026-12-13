@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LSL",
+    "LBL",
+    "LSL"
+  ],
+  "key": {
+    "L": {"item": "minecraft:leather"},
+    "S": {"item": "minecraft:blaze_powder"},
+    "B": {"item": "minecraft:book"}
+  },
+  "result": {
+    "item": "easy_mob_farm:nether_card_binder"
+  }
+}

@@ -125,6 +125,24 @@ class MobEntityDataTest {
   }
 
   @Test
+  void emptyLoaderDataIsRemovedAndFilledLoaderDataIsKept() {
+    CompoundTag emptyLoaderData = pig(0, UUID.randomUUID());
+    emptyLoaderData.put("ForgeData", new CompoundTag());
+
+    CompoundTag filledLoaderData = pig(0, UUID.randomUUID());
+    CompoundTag modData = new CompoundTag();
+    modData.putBoolean("SomeModFlag", true);
+    filledLoaderData.put("ForgeData", modData);
+
+    Assertions.assertEquals(
+        MobEntityData.removeSafeToRemoveMobCaptureCardTags(pig(0, UUID.randomUUID())),
+        MobEntityData.removeSafeToRemoveMobCaptureCardTags(emptyLoaderData));
+    Assertions.assertTrue(
+        MobEntityData.removeSafeToRemoveMobCaptureCardTags(filledLoaderData)
+            .contains("ForgeData", Tag.TAG_COMPOUND));
+  }
+
+  @Test
   void additionalConfiguredTagsAreRemoved() {
     MobCaptureCardConfig.additionalCardTagsToRemove = Set.of("SomeModTimer");
     CompoundTag moddedPig = pig(0, UUID.randomUUID());

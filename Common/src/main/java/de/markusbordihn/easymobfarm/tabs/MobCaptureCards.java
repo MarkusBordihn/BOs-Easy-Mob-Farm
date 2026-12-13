@@ -46,5 +46,7 @@ public class MobCaptureCards implements DisplayItemsGenerator {
 
     // Add card binder for better organization of mob capture cards
     output.accept(Items.CARD_BINDER.getDefaultInstance());
+    output.accept(Items.NETHER_CARD_BINDER.getDefaultInstance());
+    output.accept(Items.END_CARD_BINDER.getDefaultInstance());
   }
 }

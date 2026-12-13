@@ -19,6 +19,7 @@
 
 package de.markusbordihn.easymobfarm;
 
+import de.markusbordihn.easymobfarm.block.ModBlockStorages;
 import de.markusbordihn.easymobfarm.block.ModBlocks;
 import de.markusbordihn.easymobfarm.commands.manager.CommandManager;
 import de.markusbordihn.easymobfarm.compat.CompatHandler;
@@ -83,6 +84,7 @@ public class EasyMobFarm implements ModInitializer {
 
     log.debug("{} Blocks Entities ...", Constants.LOG_REGISTER_PREFIX);
     ModBlocks.registerModBlockEntities();
+    ModBlockStorages.registerItemStorages();
 
     log.debug("{} Block Items ...", Constants.LOG_REGISTER_PREFIX);
     ModBlockItems.registerModBlockItems();

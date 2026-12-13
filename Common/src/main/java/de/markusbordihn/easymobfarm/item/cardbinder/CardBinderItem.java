@@ -20,10 +20,15 @@
 package de.markusbordihn.easymobfarm.item.cardbinder;
 
 import de.markusbordihn.easymobfarm.Constants;
+import de.markusbordihn.easymobfarm.capture.MobCaptureManager;
+import de.markusbordihn.easymobfarm.data.capture.MobRarityData;
 import de.markusbordihn.easymobfarm.item.MobFarmItem;
 import de.markusbordihn.easymobfarm.menu.CardBinderMenu;
 import de.markusbordihn.easymobfarm.network.components.TextComponent;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -37,6 +42,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
@@ -44,14 +50,40 @@ public class CardBinderItem extends MobFarmItem {
 
   public static final String ID = "card_binder";
   public static final String NBT_ITEMS = "CardBinderItems";
+  public static final String NBT_TITLE = "CardBinderTitle";
   public static final int CONTAINER_SIZE = 250;
+  private static final String NBT_ITEM_TAG = "tag";
 
-  public CardBinderItem() {
-    this(new Properties().stacksTo(1));
+  private final CardBinderStyle style;
+
+  public CardBinderItem(CardBinderStyle style) {
+    super(new Properties().stacksTo(1));
+    this.style = style;
   }
 
-  public CardBinderItem(Properties properties) {
-    super(properties.stacksTo(1));
+  public CardBinderStyle style() {
+    return this.style;
+  }
+
+  public static Map<Rarity, Integer> countRarities(CompoundTag binderTag) {
+    Map<Rarity, Integer> rarityCounts = new EnumMap<>(Rarity.class);
+    if (binderTag == null || !binderTag.contains(NBT_ITEMS, Tag.TAG_LIST)) {
+      return rarityCounts;
+    }
+
+    for (Tag itemTag : binderTag.getList(NBT_ITEMS, Tag.TAG_COMPOUND)) {
+      String rarityName =
+          ((CompoundTag) itemTag)
+              .getCompound(NBT_ITEM_TAG)
+              .getCompound(MobCaptureManager.MOB_CAPTURE_DATA_TAG)
+              .getString(MobRarityData.RARITY_TAG);
+      for (Rarity rarity : Rarity.values()) {
+        if (rarity.name().equals(rarityName)) {
+          rarityCounts.merge(rarity, 1, Integer::sum);
+        }
+      }
+    }
+    return rarityCounts;
   }
 
   public static SimpleContainer loadCards(ItemStack binderStack) {
@@ -71,6 +103,19 @@ public class CardBinderItem extends MobFarmItem {
   }
 
   public static void saveCards(ItemStack binderStack, SimpleContainer container) {
+    binderStack.getOrCreateTag().put(NBT_ITEMS, createItemsTag(container));
+  }
+
+  public static boolean holdsSameCards(ItemStack binderStack, SimpleContainer container) {
+    CompoundTag tag = binderStack.getTag();
+    ListTag savedItems =
+        tag != null && tag.contains(NBT_ITEMS, Tag.TAG_LIST)
+            ? tag.getList(NBT_ITEMS, Tag.TAG_COMPOUND)
+            : new ListTag();
+    return savedItems.equals(createItemsTag(container));
+  }
+
+  private static ListTag createItemsTag(SimpleContainer container) {
     ListTag listTag = new ListTag();
     for (int i = 0; i < container.getContainerSize(); i++) {
       ItemStack stack = container.getItem(i);
@@ -81,7 +126,7 @@ public class CardBinderItem extends MobFarmItem {
         listTag.add(itemTag);
       }
     }
-    binderStack.getOrCreateTag().put(NBT_ITEMS, listTag);
+    return listTag;
   }
 
   @Override
@@ -91,6 +136,32 @@ public class CardBinderItem extends MobFarmItem {
       serverPlayer.openMenu(new CardBinderMenuProvider(itemStack));
     }
     return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide);
+  }
+
+  @Override
+  public void onCraftedBy(ItemStack itemStack, Level level, Player player) {
+    super.onCraftedBy(itemStack, level, player);
+    if (level.isClientSide) {
+      return;
+    }
+
+    CompoundTag tag = itemStack.getOrCreateTag();
+    if (!tag.contains(NBT_TITLE, Tag.TAG_INT)) {
+      tag.putInt(NBT_TITLE, level.getRandom().nextInt(CardBinderStyle.TITLE_COUNT));
+    }
+  }
+
+  @Override
+  public Component getName(ItemStack itemStack) {
+    CompoundTag tag = itemStack.getTag();
+    if (tag == null || !tag.contains(NBT_TITLE, Tag.TAG_INT)) {
+      return super.getName(itemStack);
+    }
+
+    return Component.translatable(
+        this.getDescriptionId()
+            + ".title."
+            + Math.floorMod(tag.getInt(NBT_TITLE), CardBinderStyle.TITLE_COUNT));
   }
 
   @Override
@@ -105,13 +176,25 @@ public class CardBinderItem extends MobFarmItem {
         tooltip,
         TextComponent.getTranslatedTextRaw(
             Constants.TOOLTIP_PREFIX + ID, new Object[] {cardCount, CONTAINER_SIZE}));
+
+    for (Map.Entry<Rarity, Integer> rarityCount : countRarities(tag).entrySet()) {
+      tooltip.add(
+          Component.translatable(
+                  Constants.TOOLTIP_PREFIX + ID + ".rarity_count",
+                  rarityCount.getValue(),
+                  Component.translatable(
+                      Constants.TEXT_PREFIX
+                          + "rarity."
+                          + rarityCount.getKey().name().toLowerCase(Locale.ROOT)))
+              .withStyle(rarityCount.getKey().color));
+    }
   }
 
   private record CardBinderMenuProvider(ItemStack binderStack) implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-      return TextComponent.getTranslatedTextRaw(Constants.TEXT_PREFIX + CardBinderItem.ID);
+      return this.binderStack.getHoverName();
     }
 
     @Override

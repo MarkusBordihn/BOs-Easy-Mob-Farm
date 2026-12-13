@@ -365,9 +365,8 @@ public class MobFarmBlockEntity extends BaseContainerBlockEntity implements Worl
       return false;
     }
 
-    // 5% Bad lucky drop, spawn captured mob and remove item.
     int luckRoll = random.nextInt(100);
-    if (luckRoll > MobFarmConfig.luckyDropFarmLuckPercentage) {
+    if (luckRoll >= MobFarmConfig.luckyDropFarmLuckPercentage) {
       this.spawnEntity(mobCaptureData.entityType(), this.level, this.getBlockPos().above());
       this.removeItem(MobFarmSlot.CAPTURED_MOB.index(), 1);
       this.farmStatus = MobFarmStatus.IDLE;

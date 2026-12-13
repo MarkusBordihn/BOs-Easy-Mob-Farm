@@ -47,6 +47,8 @@ abstract class AutomationClientTestBase extends ClientTestBase {
   static final String APPLIED_ENERGISTICS_STAGE = "applied_energistics";
   static final String SOPHISTICATED_STORAGE_STAGE = "sophisticated_storage";
   static final String STORAGE_DRAWERS_STAGE = "storage_drawers";
+  static final String PIPEZ_STAGE = "pipez";
+  static final String REFINED_STORAGE_STAGE = "refined_storage";
   private static final String SPEED_ENHANCEMENT = MOD_NAMESPACE + "creative_speed_enhancement";
   private static final int CAPTURED_MOB_SLOT = 0;
   private static final int FIRST_ENHANCEMENT_SLOT = 4;

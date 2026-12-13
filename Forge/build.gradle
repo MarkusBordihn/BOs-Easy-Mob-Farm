@@ -126,6 +126,10 @@ dependencies {
     compileOnly fg.deobf("curse.maven:jei-238222:${project.forge_jei_mod}")
     runtimeOnly fg.deobf("curse.maven:jei-238222:${project.forge_jei_mod}")
   }
+  if (project.hasProperty('forge_jade_mod') && project.forge_jade_mod) {
+    compileOnly fg.deobf("curse.maven:jade-324717:${project.forge_jade_mod}")
+    runtimeOnly fg.deobf("curse.maven:jade-324717:${project.forge_jade_mod}")
+  }
 
   // Mob Catcher: Integration
   // compileOnly fg.deobf("curse.maven:mob-catcher-498389:4026567")
@@ -169,9 +173,11 @@ dependencies {
   // compileOnly fg.deobf("curse.maven:immersive-engineering-231951:4412849")
   // runtimeOnly fg.deobf("curse.maven:immersive-engineering-231951:4412849")
 
-  // Pipez: Integration
-  // compileOnly fg.deobf("curse.maven:pipez-443900:3819249")
-  // runtimeOnly fg.deobf("curse.maven:pipez-443900:3819249")
+  // Pipez: Automation client test
+  runtimeOnly fg.deobf("curse.maven:pipez-443900:4916633")
+
+  // Refined Storage: Automation client test
+  runtimeOnly fg.deobf("curse.maven:refined-storage-243076:4844585")
 
   // Swampier Swamps: Integration
   compileOnly fg.deobf("curse.maven:swampier-swamps-632591:4578599")

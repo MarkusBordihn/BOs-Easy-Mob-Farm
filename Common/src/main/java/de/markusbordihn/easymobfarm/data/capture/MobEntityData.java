@@ -80,7 +80,60 @@ public class MobEntityData {
           "Silent",
           "Temper",
           "TicksFrozen",
-          "UUID");
+          "UUID",
+          "AngryAt",
+          "anger",
+          "AttachFace",
+          "AttackTick",
+          "Peek",
+          "AX",
+          "AY",
+          "AZ",
+          "CannotEnterHiveTicks",
+          "CannotHunt",
+          "ConversionPlayer",
+          "ConversionTime",
+          "CropsGrownSincePollination",
+          "Crouching",
+          "DespawnDelay",
+          "DuplicationCooldown",
+          "FlowerPos",
+          "FoodLevel",
+          "GoingHome",
+          "GotFish",
+          "HasStung",
+          "Gossips",
+          "HivePos",
+          "HomePosX",
+          "HomePosY",
+          "HomePosZ",
+          "LastGossipDecay",
+          "LastRestock",
+          "Lifetime",
+          "listener",
+          "Moistness",
+          "PuffState",
+          "RestocksToday",
+          "RoarTick",
+          "Sitting",
+          "Sleeping",
+          "SpellTicks",
+          "StrayConversionTime",
+          "StunTick",
+          "TicksSincePollination",
+          "TravelPosX",
+          "TravelPosY",
+          "TravelPosZ",
+          "TreasurePosX",
+          "TreasurePosY",
+          "TreasurePosZ",
+          "Trusted",
+          "WanderTarget",
+          "wasOnGround");
+
+  protected static final Set<String> REMOVE_WHEN_EMPTY_LOADER_TAGS =
+      Set.of(
+          "ForgeCaps", "ForgeData", "NeoForgeData", "neoforge:attachments", "fabric:attachments");
 
   private MobEntityData() {}
 
@@ -141,7 +194,10 @@ public class MobEntityData {
     CompoundTag cleanedCompoundTag = new CompoundTag();
     for (String key : compoundTag.getAllKeys()) {
       if (SAFE_TO_REMOVE_MOB_CAPTURE_CARD_TAGS.contains(key)
-          || MobCaptureCardConfig.additionalCardTagsToRemove.contains(key)) {
+          || MobCaptureCardConfig.additionalCardTagsToRemove.contains(key)
+          || (REMOVE_WHEN_EMPTY_LOADER_TAGS.contains(key)
+              && compoundTag.get(key) instanceof CompoundTag loaderData
+              && loaderData.isEmpty())) {
         continue;
       }
 
