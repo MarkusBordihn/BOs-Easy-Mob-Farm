@@ -43,6 +43,8 @@ public final class ModGameTests {
   private static final MenuSlotTest MENU_SLOT_TESTS = new MenuSlotTest();
   private static final MobCaptureCardDropTest MOB_CAPTURE_CARD_DROP_TESTS =
       new MobCaptureCardDropTest();
+  private static final MobCaptureCardDataStabilityTest MOB_CAPTURE_CARD_DATA_STABILITY_TESTS =
+      new MobCaptureCardDataStabilityTest();
   private static final MobCatcherTest MOB_CATCHER_TESTS = new MobCatcherTest();
   private static final MobFarmBlockEntityTest MOB_FARM_BLOCK_ENTITY_TESTS =
       new MobFarmBlockEntityTest();
@@ -169,6 +171,9 @@ public final class ModGameTests {
         "menu_slot_card_binder_dropped_binder_ignores_further_clicks",
         MENU_SLOT_TESTS::testCardBinderDroppedBinderIgnoresFurtherClicks);
     register(
+        "menu_slot_card_binder_crafted_binders_get_random_title",
+        MENU_SLOT_TESTS::testCardBinderCraftedBindersGetRandomTitle);
+    register(
         "mob_capture_card_drop_no_card_drop_with_zero_chance",
         MOB_CAPTURE_CARD_DROP_TESTS::testNoCardDropWithZeroChance);
     register(
@@ -204,6 +209,12 @@ public final class ModGameTests {
         "mob_catcher_captured_mob_can_be_released",
         MOB_CATCHER_TESTS::testCapturedMobCanBeReleased);
     register(
+        "mob_catcher_breaking_catcher_keeps_the_mob_alive",
+        MOB_CATCHER_TESTS::testBreakingCatcherKeepsTheMobAlive);
+    register(
+        "mob_capture_card_data_stability_recaptured_mob_keeps_card_data",
+        MOB_CAPTURE_CARD_DATA_STABILITY_TESTS::testRecapturedMobKeepsCardData);
+    register(
         "mob_farm_block_entity_unknown_farm_type_tag_keeps_block_farm_type",
         MOB_FARM_BLOCK_ENTITY_TESTS::testUnknownFarmTypeTagKeepsBlockFarmType);
     register(
@@ -218,6 +229,9 @@ public final class ModGameTests {
     register(
         "mob_farm_block_entity_unknown_entity_capture_card_sets_error_status",
         MOB_FARM_BLOCK_ENTITY_TESTS::testUnknownEntityCaptureCardSetsErrorStatus);
+    register(
+        "mob_farm_block_entity_overview_data_shows_working_captured_mob",
+        MOB_FARM_BLOCK_ENTITY_TESTS::testOverviewDataShowsWorkingCapturedMob);
     register(
         "mob_farm_block_items_tier0mob_farm_template",
         MOB_FARM_BLOCK_ITEMS_TESTS::testTier0MobFarmTemplate);
@@ -394,6 +408,15 @@ public final class ModGameTests {
     register(
         "mob_farm_inventory_hopper_above_cannot_insert",
         MOB_FARM_INVENTORY_TESTS::testHopperAboveCannotInsert);
+    register(
+        "mob_farm_inventory_breaking_farm_drops_card_and_enhancements",
+        MOB_FARM_INVENTORY_TESTS::testBreakingFarmDropsCardAndEnhancements);
+    register(
+        "mob_farm_inventory_automation_reaches_only_result_slots",
+        MOB_FARM_INVENTORY_TESTS::testAutomationReachesOnlyResultSlots);
+    register(
+        "mob_farm_inventory_item_handler_reaches_only_result_slots",
+        MOB_FARM_INVENTORY_TESTS::testItemHandlerReachesOnlyResultSlots);
     register(
         "mob_variant_data_pillager_variant_detection",
         MOB_VARIANT_DATA_TESTS::testPillagerVariantDetection);

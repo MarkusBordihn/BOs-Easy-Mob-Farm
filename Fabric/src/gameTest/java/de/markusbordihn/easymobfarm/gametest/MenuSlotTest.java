@@ -139,4 +139,10 @@ public class MenuSlotTest {
     CardBinderMenuTestHelper.testDroppedBinderIgnoresFurtherClicks(helper);
     helper.succeed();
   }
+
+  @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
+  public void testCardBinderCraftedBindersGetRandomTitle(GameTestHelper helper) {
+    CardBinderMenuTestHelper.testCraftedBindersGetRandomTitle(helper);
+    helper.succeed();
+  }
 }

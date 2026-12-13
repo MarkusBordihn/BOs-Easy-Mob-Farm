@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "easy_mob_farm:mob_capture_card_data_stability_recaptured_mob_keeps_card_data",
+  "environment": "minecraft:default",
+  "structure": "easy_mob_farm:gametest.3x3x3",
+  "max_ticks": 200
+}

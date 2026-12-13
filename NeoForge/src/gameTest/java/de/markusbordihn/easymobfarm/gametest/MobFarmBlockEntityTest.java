@@ -48,6 +48,11 @@ public class MobFarmBlockEntityTest {
         helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
   }
 
+  public void testOverviewDataShowsWorkingCapturedMob(GameTestHelper helper) {
+    MobFarmBlockEntityTestHelper.testOverviewDataShowsWorkingCapturedMob(
+        helper, ModBlocks.ANIMAL_PLAINS_FARM.get());
+  }
+
   public void testUnknownEntityCaptureCardSetsErrorStatus(GameTestHelper helper) {
     MobFarmBlockEntityTestHelper.testUnknownEntityCaptureCardSetsErrorStatus(
         helper, ModBlocks.ANIMAL_PLAINS_FARM.get());

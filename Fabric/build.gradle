@@ -76,6 +76,10 @@ dependencies {
     compileOnlyApi("curse.maven:jei-238222:${project.fabric_jei_mod}")
     runtimeOnly("curse.maven:jei-238222:${project.fabric_jei_mod}")
   }
+  if (project.hasProperty('fabric_jade_mod') && project.fabric_jade_mod) {
+    compileOnlyApi("curse.maven:jade-324717:${project.fabric_jade_mod}")
+    runtimeOnly("curse.maven:jade-324717:${project.fabric_jade_mod}")
+  }
 
   // Bug Testing
 }
