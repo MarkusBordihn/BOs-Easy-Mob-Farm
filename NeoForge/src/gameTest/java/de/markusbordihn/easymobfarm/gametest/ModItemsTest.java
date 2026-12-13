@@ -214,6 +214,8 @@ public class ModItemsTest {
   @GameTest(template = "gametest.1x1x1")
   public void testCardBinderItem(GameTestHelper helper) {
     ModItemsTestHelper.testModItem(helper, ModItems.CARD_BINDER.get());
+    ModItemsTestHelper.testModItem(helper, ModItems.NETHER_CARD_BINDER.get());
+    ModItemsTestHelper.testModItem(helper, ModItems.END_CARD_BINDER.get());
     helper.succeed();
   }
 }

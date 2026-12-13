@@ -23,6 +23,9 @@
     ],
     "jei_mod_plugin": [
       "de.markusbordihn.easymobfarm.compat.jei.EasyMobFarmJeiPlugin"
+    ],
+    "jade": [
+      "de.markusbordihn.easymobfarm.compat.jade.EasyMobFarmJadePlugin"
     ]
   },
   "mixins": [

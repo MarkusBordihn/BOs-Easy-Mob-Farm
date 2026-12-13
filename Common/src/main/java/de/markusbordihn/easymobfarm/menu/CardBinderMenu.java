@@ -48,9 +48,9 @@ public class CardBinderMenu extends AbstractContainerMenu {
   public static MenuType<?> MENU_TYPE = null;
   public static Supplier<MenuType<?>> MENU_TYPE_SUPPLIER = () -> MENU_TYPE;
   private final Container cardContainer;
-  private final ItemStack binderStack;
   private final boolean tracksBinderStack;
   private final InteractionHand binderHand;
+  private ItemStack binderStack;
   private int binderInventorySlot = Inventory.NOT_FOUND_INDEX;
   private int lockedSlotIndex = -1;
   private int currentPage = 0;
@@ -149,7 +149,7 @@ public class CardBinderMenu extends AbstractContainerMenu {
 
   @Override
   public boolean stillValid(Player player) {
-    return !this.tracksBinderStack || this.isHoldingBinder(player);
+    return !this.tracksBinderStack || this.trackHeldBinder(player);
   }
 
   @Override
@@ -159,7 +159,7 @@ public class CardBinderMenu extends AbstractContainerMenu {
       return;
     }
 
-    if (!this.isHoldingBinder(player)
+    if (!this.trackHeldBinder(player)
         || (clickType == ClickType.SWAP && buttonNum == this.binderInventorySlot)) {
       return;
     }
@@ -174,8 +174,19 @@ public class CardBinderMenu extends AbstractContainerMenu {
     this.saveCards();
   }
 
-  private boolean isHoldingBinder(Player player) {
-    return !this.binderStack.isEmpty() && player.getItemInHand(this.binderHand) == this.binderStack;
+  private boolean trackHeldBinder(Player player) {
+    if (this.binderStack.isEmpty()) {
+      return false;
+    }
+
+    ItemStack heldStack = player.getItemInHand(this.binderHand);
+    // #216: other mods re-create the held stack, so a copy holding the same cards is followed.
+    if (heldStack != this.binderStack
+        && heldStack.getItem() instanceof CardBinderItem
+        && CardBinderItem.holdsSameCards(heldStack, (SimpleContainer) this.cardContainer)) {
+      this.binderStack = heldStack;
+    }
+    return heldStack == this.binderStack;
   }
 
   private void saveCards() {

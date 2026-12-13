@@ -34,6 +34,7 @@ class CardBinderScreenClientTest extends ClientTestBase {
 
   private static final By PREVIOUS_PAGE_BUTTON = By.text("<");
   private static final By NEXT_PAGE_BUTTON = By.text(">");
+  private static final By SEARCH_FIELD = By.role("editbox");
   private static final String MOB_CAPTURE_CARD = MOD_NAMESPACE + "mob_capture_card";
   private static final int FIRST_MAIN_INVENTORY_SLOT = 9;
   private static final int FIRST_PLAYER_INVENTORY_MENU_SLOT = 250;
@@ -62,9 +63,7 @@ class CardBinderScreenClientTest extends ClientTestBase {
         .accepted();
   }
 
-  @Test
-  @DisplayName("Card binder pages forward and enables the previous page button")
-  void cardBinderPagesForward() {
+  private static void openBinderFilledWithCards() {
     enterTestArea(-90);
     for (int i = 0; i < CARD_MOB_NAMES.size(); i++) {
       client.setItemInSlot(
@@ -86,6 +85,12 @@ class CardBinderScreenClientTest extends ClientTestBase {
         MOB_CAPTURE_CARD,
         client.menuSlot(0).item().item(),
         "First card slot was not filled by the shift-click");
+  }
+
+  @Test
+  @DisplayName("Card binder pages forward and enables the previous page button")
+  void cardBinderPagesForward() {
+    openBinderFilledWithCards();
 
     assertFalse(
         client.checkState(Until.widgetEnabled(PREVIOUS_PAGE_BUTTON)).passed(),
@@ -95,5 +100,21 @@ class CardBinderScreenClientTest extends ClientTestBase {
     client.click(NEXT_PAGE_BUTTON);
     client.await(Until.widgetEnabled(PREVIOUS_PAGE_BUTTON));
     client.saveScreenshot("card_binder_second_page");
+  }
+
+  @Test
+  @DisplayName("Card binder search jumps to the page with matching cards")
+  void cardBinderSearchJumpsToMatchingPage() {
+    openBinderFilledWithCards();
+
+    client.type(SEARCH_FIELD, "sheep", true);
+    client.await(Until.widgetEnabled(PREVIOUS_PAGE_BUTTON));
+    client.saveScreenshot("card_binder_search_sheep");
+
+    client.type(SEARCH_FIELD, "chicken", true);
+    client.await(Until.ticksElapsed(5));
+    assertFalse(
+        client.checkState(Until.widgetEnabled(PREVIOUS_PAGE_BUTTON)).passed(),
+        "Search for chicken cards did not return to the first page");
   }
 }

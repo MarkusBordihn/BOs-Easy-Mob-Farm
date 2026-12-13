@@ -17,6 +17,7 @@ sourceSets {
     compileClasspath += main.compileClasspath + main.output
     runtimeClasspath += main.runtimeClasspath + main.output
   }
+  clientTestResources
 }
 
 if (file('src/main/resources/META-INF/accesstransformer.cfg').exists()) {
@@ -27,6 +28,10 @@ runs {
     systemProperty 'forge.logging.markers', 'REGISTRIES'
     systemProperty 'forge.logging.console.level', 'debug'
     modSource project.sourceSets.main
+    // Pipez 1.2.31 lacks the en_us Jade config key, which crashes Jade in development runs.
+    if (name == 'clientTest') {
+      modSource project.sourceSets.clientTestResources
+    }
   }
 
   client {
@@ -56,6 +61,15 @@ runs {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+repositories {
+  maven {
+    url = "https://api.modrinth.com/maven"
+    content {
+      includeGroup "maven.modrinth"
+    }
+  }
+}
+
 dependencies {
   implementation "net.neoforged:neoforge:${project.neoforge_version}"
   compileOnly project(":Common")
@@ -68,6 +82,13 @@ dependencies {
     compileOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
     runtimeOnly "curse.maven:jei-238222:${project.neoforge_jei_mod}"
   }
+  if (project.hasProperty('neoforge_jade_version') && project.neoforge_jade_version) {
+    compileOnly "maven.modrinth:jade:${project.neoforge_jade_version}"
+    runtimeOnly "maven.modrinth:jade:${project.neoforge_jade_version}"
+  }
+
+  // Pipez: Automation client test
+  runtimeOnly "maven.modrinth:pipez:neoforge-1.21.1-1.2.31"
 
   // Immersive Engineering: Integration
   runtimeOnly "curse.maven:immersive-engineering-231951:5828000"
@@ -98,7 +119,7 @@ dependencies {
 // NeoGradle compiles the game, but we don't want to add our common code to the game's code
 Spec<Task> notNeoTask = { Task it -> !it.name.startsWith("neo") } as Spec<Task>
 
-tasks.withType(JavaCompile).matching(notNeoTask).matching { it.name != 'compileGameTestJava' }.configureEach {
+tasks.withType(JavaCompile).matching(notNeoTask).matching { !(it.name in ['compileGameTestJava', 'compileClientTestResourcesJava']) }.configureEach {
   source(project(":Common").sourceSets.main.allSource)
 }
 
@@ -110,7 +131,7 @@ tasks.named("sourcesJar", Jar) {
   from(project(":Common").sourceSets.main.allSource)
 }
 
-tasks.withType(ProcessResources).matching(notNeoTask).matching { it.name != 'processGameTestResources' }.configureEach {
+tasks.withType(ProcessResources).matching(notNeoTask).matching { !(it.name in ['processGameTestResources', 'processClientTestResourcesResources']) }.configureEach {
   from project(":Common").sourceSets.main.resources
 }
 

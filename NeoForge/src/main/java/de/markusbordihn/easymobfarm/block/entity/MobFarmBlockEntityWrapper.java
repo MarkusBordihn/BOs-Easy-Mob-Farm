@@ -45,7 +45,7 @@ public class MobFarmBlockEntityWrapper extends MobFarmBlockEntity {
       return null;
     }
 
-    return new SidedInvWrapper(this, direction);
+    return new SidedInvWrapper(this, direction == null ? Direction.DOWN : direction);
   }
 
   @Override

@@ -100,7 +100,8 @@ public class MobCaptureManager {
     // Cleanup Mob Data for allowing better stackability.
     mobCaptureData =
         mobCaptureData.withData(
-            MobEntityData.removeSafeToRemoveMobCaptureCardTags(mobCaptureData.data()));
+            MobEntityData.removeSafeToRemoveMobCaptureCardTags(
+                mobCaptureData.entityType(), mobCaptureData.data()));
 
     // Set mob capture data to mob capture card item.
     ItemStack itemStack = new ItemStack(mobCaptureCardItem);
@@ -225,7 +226,8 @@ public class MobCaptureManager {
 
     MobCaptureData upgradedMobCaptureData =
         mobCaptureData.withData(
-            MobEntityData.removeSafeToRemoveMobCaptureCardTags(mobCaptureData.data()));
+            MobEntityData.removeSafeToRemoveMobCaptureCardTags(
+                mobCaptureData.entityType(), mobCaptureData.data()));
     if (upgradedMobCaptureData.equals(mobCaptureData)) {
       return false;
     }

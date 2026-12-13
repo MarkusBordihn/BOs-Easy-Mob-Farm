@@ -43,6 +43,12 @@ public class MobCatcherTest {
   }
 
   @GameTest(template = "gametest.3x3x3")
+  public void testBreakingCatcherKeepsTheMobAlive(GameTestHelper helper) {
+    MobCatcherTestHelper.testBreakingCatcherKeepsTheMobAlive(helper);
+    helper.succeed();
+  }
+
+  @GameTest(template = "gametest.3x3x3")
   public void testDenyListRejectsCapture(GameTestHelper helper) {
     MobCatcherTestHelper.testDenyListRejectsCapture(helper);
   }

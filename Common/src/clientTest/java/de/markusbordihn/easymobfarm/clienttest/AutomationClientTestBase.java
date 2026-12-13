@@ -20,9 +20,11 @@
 package de.markusbordihn.easymobfarm.clienttest;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.ConditionNotMetException;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameClientBuilder;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.TestArea;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +42,8 @@ abstract class AutomationClientTestBase extends ClientTestBase {
   static final TestArea STAGE =
       TestArea.between(
           STAGE_MIN_X, PLATFORM_Y, STAGE_MIN_Z, STAGE_MAX_X, GROUND_Y + 3, STAGE_MAX_Z);
+  static final String PIPEZ_STAGE = "pipez";
+  static final String REFINED_STORAGE_STAGE = "refined_storage";
   private static final String SPEED_ENHANCEMENT = MOD_NAMESPACE + "creative_speed_enhancement";
   private static final int CAPTURED_MOB_SLOT = 0;
   private static final int FIRST_ENHANCEMENT_SLOT = 4;
@@ -122,6 +126,20 @@ abstract class AutomationClientTestBase extends ClientTestBase {
             + "\"','\""
             + subtitle
             + "\"','\"\"']}}");
+  }
+
+  static void placeStageAtSavedOrigin(String stageName) {
+    standAtVantage();
+    Path stageFile =
+        Path.of(
+            System.getProperty(GameClientBuilder.PROJECT_DIRECTORY_PROPERTY, "."),
+            "Common",
+            "src",
+            "clientTest",
+            "resources",
+            "structures",
+            stageName + ".nbt");
+    client.placeStructure(stageFile, STAGE.minX(), STAGE.minY(), STAGE.minZ());
   }
 
   static void placeWorkingFarm(String farmId, String mobName, int x, int y, int z) {

@@ -127,6 +127,12 @@ public class MenuSlotTest {
   }
 
   @GameTest(template = "easy_mob_farm:gametest.3x3x3")
+  public void testCardBinderRecreatedBinderKeepsMenuOpen(GameTestHelper helper) {
+    CardBinderMenuTestHelper.testRecreatedBinderKeepsMenuOpen(helper);
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_mob_farm:gametest.3x3x3")
   public void testCardBinderCardsAreSavedOnEveryClick(GameTestHelper helper) {
     CardBinderMenuTestHelper.testCardsAreSavedOnEveryClick(helper);
     helper.succeed();
@@ -135,6 +141,12 @@ public class MenuSlotTest {
   @GameTest(template = "easy_mob_farm:gametest.3x3x3")
   public void testCardBinderDroppedBinderIgnoresFurtherClicks(GameTestHelper helper) {
     CardBinderMenuTestHelper.testDroppedBinderIgnoresFurtherClicks(helper);
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_mob_farm:gametest.3x3x3")
+  public void testCardBinderCraftedBindersGetRandomTitle(GameTestHelper helper) {
+    CardBinderMenuTestHelper.testCraftedBindersGetRandomTitle(helper);
     helper.succeed();
   }
 }

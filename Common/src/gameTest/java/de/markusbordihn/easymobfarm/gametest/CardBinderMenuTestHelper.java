@@ -23,11 +23,17 @@ import de.markusbordihn.easymobfarm.item.Items;
 import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderItem;
 import de.markusbordihn.easymobfarm.item.mobcapturecard.MobCaptureCardItem;
 import de.markusbordihn.easymobfarm.menu.CardBinderMenu;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 
 public class CardBinderMenuTestHelper {
@@ -38,6 +44,28 @@ public class CardBinderMenuTestHelper {
   private static final int CARD_COUNT = 3;
 
   private CardBinderMenuTestHelper() {}
+
+  public static void testCraftedBindersGetRandomTitle(GameTestHelper helper) {
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    for (Item binderItem :
+        List.of(Items.CARD_BINDER, Items.NETHER_CARD_BINDER, Items.END_CARD_BINDER)) {
+      ItemStack binderStack = new ItemStack(binderItem);
+      String defaultName = binderStack.getHoverName().getString();
+
+      binderStack.onCraftedBy(helper.getLevel(), player, 1);
+
+      helper.assertTrue(
+          binderStack
+              .getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+              .copyTag()
+              .contains(CardBinderItem.NBT_TITLE, Tag.TAG_INT),
+          "Crafted " + defaultName + " got no title tag");
+      String titleKey = ((TranslatableContents) binderStack.getHoverName().getContents()).getKey();
+      helper.assertTrue(
+          titleKey.startsWith(binderItem.getDescriptionId() + ".title."),
+          "Crafted " + defaultName + " uses no title translation but " + titleKey);
+    }
+  }
 
   public static void testQuickMoveCardsFillOneBinderSlotEach(GameTestHelper helper) {
     Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -158,6 +186,27 @@ public class CardBinderMenuTestHelper {
             + ", cards in open binder="
             + countCards(binderStack),
         !stillValid && countCards(otherBinderStack) == 0 && countCards(binderStack) == 1);
+  }
+
+  public static void testRecreatedBinderKeepsMenuOpen(GameTestHelper helper) {
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    CardBinderMenu menu = openBinder(player);
+    player.getInventory().setItem(INVENTORY_SLOT, createCards(1));
+    quickMoveInventorySlot(menu, player, INVENTORY_SLOT);
+    ItemStack recreatedBinderStack = player.getInventory().getItem(BINDER_HOTBAR_SLOT).copy();
+    player.getInventory().setItem(BINDER_HOTBAR_SLOT, recreatedBinderStack);
+
+    boolean stillValid = menu.stillValid(player);
+    menu.clicked(0, LEFT_MOUSE_BUTTON, ClickType.QUICK_MOVE, player);
+
+    GameTestHelpers.assertTrue(
+        helper,
+        "A re-created copy of the open binder should keep the menu open and receive its changes,"
+            + " but found stillValid="
+            + stillValid
+            + ", cards in copy="
+            + countCards(recreatedBinderStack),
+        stillValid && countCards(recreatedBinderStack) == 0);
   }
 
   public static void testCardsAreSavedOnEveryClick(GameTestHelper helper) {

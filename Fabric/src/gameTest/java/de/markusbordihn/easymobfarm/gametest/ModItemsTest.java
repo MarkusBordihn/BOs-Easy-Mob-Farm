@@ -209,6 +209,8 @@ public class ModItemsTest {
   @GameTest(template = "easy_mob_farm:gametest.1x1x1")
   public void testCardBinderItem(GameTestHelper helper) {
     ModItemsTestHelper.testModItem(helper, Items.CARD_BINDER);
+    ModItemsTestHelper.testModItem(helper, Items.NETHER_CARD_BINDER);
+    ModItemsTestHelper.testModItem(helper, Items.END_CARD_BINDER);
     helper.succeed();
   }
 }
