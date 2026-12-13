@@ -22,6 +22,7 @@ package de.markusbordihn.easymobfarm.gametest;
 import de.markusbordihn.easymobfarm.config.MobCatcherConfig;
 import de.markusbordihn.easymobfarm.item.Items;
 import de.markusbordihn.easymobfarm.item.mobcatcher.MobCatcherItem;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -92,6 +93,29 @@ public class MobCatcherTestHelper {
       mobCatcherItem.hasMobCaptureData(usedMobCatcher));
   }
 
+  public static void testBreakingCatcherKeepsTheMobAlive(GameTestHelper helper) {
+    ItemStack mobCatcher = new ItemStack(Items.ENDURING_CAPTURE_NET);
+    mobCatcher.setDamageValue(mobCatcher.getMaxDamage() - 1);
+    MobCatcherItem mobCatcherItem = (MobCatcherItem) mobCatcher.getItem();
+    Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1);
+    cow.setHealth(1.0f);
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    player.setItemInHand(InteractionHand.MAIN_HAND, mobCatcher);
+
+    InteractionResult result =
+      mobCatcherItem.interactLivingEntity(mobCatcher, player, cow, InteractionHand.MAIN_HAND);
+    boolean cowAlive = cow.isAlive();
+    cow.discard();
+
+    GameTestHelpers.assertTrue(
+      helper,
+      "A catcher breaking on its last use should keep the cow alive, but got "
+        + result
+        + " with the cow alive: "
+        + cowAlive,
+      result == InteractionResult.FAIL && mobCatcher.isEmpty() && cowAlive);
+  }
+
   public static void testDenyListRejectsCapture(GameTestHelper helper) {
     Set<String> previousDenyList = MobCatcherConfig.ENDURING_CAPTURE_NET_DENY_LIST;
     MobCatcherConfig.ENDURING_CAPTURE_NET_DENY_LIST = Set.of("minecraft:cow");
@@ -124,6 +148,7 @@ public class MobCatcherTestHelper {
     player.setItemInHand(InteractionHand.MAIN_HAND, mobCatcher);
     mobCatcherItem.interactLivingEntity(mobCatcher, player, cow, InteractionHand.MAIN_HAND);
     helper.assertTrue(cow.isRemoved(), "The cow should be captured before it can be released.");
+    List<Cow> cowsBeforeRelease = cowsAroundReleasePosition(helper);
 
     BlockPos absoluteGroundPosition = helper.absolutePos(RELEASE_GROUND_POSITION);
     InteractionResult result =
@@ -138,11 +163,8 @@ public class MobCatcherTestHelper {
               Direction.UP,
               absoluteGroundPosition,
               false)));
-    List<Cow> releasedCows =
-      helper
-        .getLevel()
-        .getEntitiesOfClass(
-          Cow.class, new AABB(helper.absolutePos(RELEASE_POSITION)).inflate(2));
+    List<Cow> releasedCows = cowsAroundReleasePosition(helper);
+    releasedCows.removeAll(cowsBeforeRelease);
 
     helper.assertTrue(
       result.consumesAction() && releasedCows.size() == 1,
@@ -151,6 +173,14 @@ public class MobCatcherTestHelper {
       mobCatcherItem.hasMobCaptureData(player.getItemInHand(InteractionHand.MAIN_HAND)),
       "The mob catcher should be empty after releasing the cow.");
     helper.succeed();
+  }
+
+  private static List<Cow> cowsAroundReleasePosition(GameTestHelper helper) {
+    return new ArrayList<>(
+      helper
+        .getLevel()
+        .getEntitiesOfClass(
+          Cow.class, new AABB(helper.absolutePos(RELEASE_POSITION)).inflate(2)));
   }
 
   private static void assertCowCaptureRejected(GameTestHelper helper, String message) {

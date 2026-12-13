@@ -38,6 +38,12 @@ public class MobCatcherTest {
   }
 
   @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
+  public void testBreakingCatcherKeepsTheMobAlive(GameTestHelper helper) {
+    MobCatcherTestHelper.testBreakingCatcherKeepsTheMobAlive(helper);
+    helper.succeed();
+  }
+
+  @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
   public void testDenyListRejectsCapture(GameTestHelper helper) {
     MobCatcherTestHelper.testDenyListRejectsCapture(helper);
   }

@@ -81,6 +81,11 @@ public class LootManagerTest {
   }
 
   @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
+  public void testHostileMobLootOnPeaceful(GameTestHelper helper) {
+    LootManagerTestHelper.testHostileMobLootOnPeaceful(helper);
+  }
+
+  @GameTest(structure = "easy_mob_farm:gametest.3x3x3", maxTicks = 100)
   public void testAllEnhancementsWorkForProblemMobs(GameTestHelper helper) {
     LootManagerTestHelper.testAllEnhancementsWorkForProblemMobs(helper);
   }

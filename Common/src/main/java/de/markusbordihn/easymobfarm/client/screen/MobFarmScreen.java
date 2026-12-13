@@ -132,7 +132,7 @@ public class MobFarmScreen<T extends MobFarmMenu> extends ContainerScreen<T> {
     };
   }
 
-  private static MutableComponent getRedstoneModeMessage(RedstoneMode redstoneMode) {
+  static MutableComponent getRedstoneModeMessage(RedstoneMode redstoneMode) {
     return TextComponent.getTranslatedTextRaw(
       Constants.TOOLTIP_FARM_PREFIX + "redstone_mode_" + redstoneMode.getId());
   }

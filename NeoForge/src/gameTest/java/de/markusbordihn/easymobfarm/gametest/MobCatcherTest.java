@@ -34,6 +34,11 @@ public class MobCatcherTest {
     helper.succeed();
   }
 
+  public void testBreakingCatcherKeepsTheMobAlive(GameTestHelper helper) {
+    MobCatcherTestHelper.testBreakingCatcherKeepsTheMobAlive(helper);
+    helper.succeed();
+  }
+
   public void testDenyListRejectsCapture(GameTestHelper helper) {
     MobCatcherTestHelper.testDenyListRejectsCapture(helper);
   }

@@ -239,8 +239,10 @@ public class MobCatcherItem extends MobFarmItem {
 
     // Notify player about the successful capture.
     player.sendOverlayMessage(
-      TextComponent.getTranslatedText(
-        "captured_mob", mobCaptureData.name(), mobCaptureData.type()));
+      TextComponent.getTranslatedTextRaw(
+        Constants.TEXT_PREFIX + "captured_mob",
+        Component.translatable(mobCaptureData.name()),
+        Component.literal(mobCaptureData.type())));
 
     return InteractionResult.CONSUME;
   }
@@ -256,11 +258,13 @@ public class MobCatcherItem extends MobFarmItem {
       MobCaptureData mobCaptureData = MobCaptureManagerClient.getMobCaptureData(itemStack);
       addTooltip(
         tooltipConsumer,
-        TextComponent.getTranslatedTextRaw(TOOLTIP_PREFIX + "release_hint", mobCaptureData.name())
+        TextComponent.getTranslatedTextRaw(
+          TOOLTIP_PREFIX + "release_hint", Component.translatable(mobCaptureData.name()))
           .withStyle(ChatFormatting.DARK_RED));
       addTooltip(
         tooltipConsumer,
-        TextComponent.getTranslatedTextRaw(TOOLTIP_PREFIX + "name", mobCaptureData.name()));
+        TextComponent.getTranslatedTextRaw(
+          TOOLTIP_PREFIX + "name", Component.translatable(mobCaptureData.name())));
       if (tooltipFlag.isAdvanced()) {
         addTooltip(
           tooltipConsumer,

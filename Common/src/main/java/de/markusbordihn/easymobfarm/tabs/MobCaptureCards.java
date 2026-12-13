@@ -41,6 +41,8 @@ public class MobCaptureCards {
 
     // Add card binder for better organization of mob capture cards
     items.add(Items.CARD_BINDER.getDefaultInstance());
+    items.add(Items.NETHER_CARD_BINDER.getDefaultInstance());
+    items.add(Items.END_CARD_BINDER.getDefaultInstance());
     return items;
   }
 }

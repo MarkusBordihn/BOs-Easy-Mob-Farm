@@ -37,7 +37,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -315,6 +317,34 @@ public class LootManagerTestHelper {
       experienceBottles > 0,
       "Experience enhancement never dropped an experience bottle for a zombie in "
         + EXPERIENCE_DROP_RUNS
+        + " runs");
+    helper.succeed();
+  }
+
+  public static void testHostileMobLootOnPeaceful(GameTestHelper helper) {
+    MinecraftServer server = helper.getLevel().getServer();
+    Difficulty previousDifficulty = helper.getLevel().getDifficulty();
+    List<EnhancementItem> enhancements =
+      List.of((EnhancementItem) de.markusbordihn.easymobfarm.item.Items.SWORD_ENHANCEMENT);
+    MobCaptureData mobCaptureData;
+    boolean zombieProducesLoot;
+    server.setDifficulty(Difficulty.PEACEFUL, true);
+    try {
+      mobCaptureData =
+        MobCaptureManager.getMobCaptureData(
+          MobCaptureManager.getMobCaptureCardItem(EntityTypes.ZOMBIE, helper.getLevel()));
+      zombieProducesLoot =
+        mobCaptureData != null && producesLoot(helper, mobCaptureData, enhancements);
+    } finally {
+      server.setDifficulty(previousDifficulty, true);
+    }
+
+    helper.assertTrue(
+      mobCaptureData != null, "No zombie capture card could be created on Peaceful difficulty");
+    helper.assertTrue(
+      zombieProducesLoot,
+      "Captured zombie produced no farm loot on Peaceful difficulty in "
+        + FARM_LOOT_RUNS
         + " runs");
     helper.succeed();
   }

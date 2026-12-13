@@ -32,6 +32,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
@@ -143,7 +144,9 @@ public class RendererManager {
     }
 
     // Create entity
-    Entity entity = entityType.create(mobFarmBlockEntity.getLevel(), EntitySpawnReason.EVENT);
+    Entity entity =
+      entityType.create(
+        mobFarmBlockEntity.getLevel(), new EntitySpawnRequest(EntitySpawnReason.EVENT, true));
     if (entity == null) {
       log.error("Unable to create entity for entity type {}", entityType);
       return null;

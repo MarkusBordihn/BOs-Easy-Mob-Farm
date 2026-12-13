@@ -19,25 +19,37 @@
 
 package de.markusbordihn.easymobfarm.client.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.markusbordihn.easymobfarm.Constants;
 import de.markusbordihn.easymobfarm.capture.MobCaptureManager;
-import de.markusbordihn.easymobfarm.client.renderer.manager.EntityScalingManager;
 import de.markusbordihn.easymobfarm.client.renderer.manager.RendererManager;
 import de.markusbordihn.easymobfarm.client.screen.components.Graphics;
 import de.markusbordihn.easymobfarm.data.capture.MobCaptureData;
+import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderItem;
+import de.markusbordihn.easymobfarm.item.cardbinder.CardBinderStyle;
 import de.markusbordihn.easymobfarm.menu.CardBinderMenu;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -50,12 +62,28 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
 
   private static final int BOOK_WIDTH = 280;
   private static final int BOOK_HEIGHT = 160;
+  private static final int RIGHT_PAGE_TEXT_X = 155;
+  private static final int RIGHT_PAGE_TEXT_WIDTH = 110;
+  private static final int CARD_NAME_Y = 26;
+  private static final int LINE_HEIGHT = 10;
+  private static final int PAGE_TEXT_BOTTOM = BOOK_HEIGHT - 12;
+  private static final float FLYING_MOB_VISUAL_HEIGHT_FACTOR = 2f;
+  private static final float FLYING_MOB_ANCHOR_LIFT = 0.6f;
 
-  private static final int COLOR_BOOK_OUTER = 0xFF4A3728;
-  private static final int COLOR_BOOK_INNER = 0xFF6B4C3B;
-  private static final int COLOR_PAGE = 0xFFF5E6C8;
   private static final int COLOR_PAGE_TEXT = 0xFF4A3728;
+  private static final int COLOR_SEARCH_MISMATCH_OVERLAY = 0xC0F5E6C8;
+  private static final Component SEARCH_HINT =
+    Component.translatable(Constants.TEXT_PREFIX + "card_binder.search");
+  private static final String SEARCH_RESULTS_KEY =
+    Constants.TEXT_PREFIX + "card_binder.search_results";
+  private static final Component HOVER_HINT =
+    Component.translatable(Constants.TEXT_PREFIX + "card_binder.hover_hint");
 
+  private final boolean[] searchMatches = new boolean[CardBinderMenu.CONTAINER_SIZE];
+  private final Identifier bookTexture;
+  private EditBox searchBox;
+  private String searchQuery = "";
+  private int searchMatchCount;
   private int currentPage;
   private int selectedSlotIndex = -1;
   private Entity previewEntity;
@@ -65,6 +93,18 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
 
   public CardBinderScreen(T menu, Inventory inventory, Component title) {
     super(menu, inventory, title, BOOK_WIDTH, 244);
+    this.bookTexture =
+      Identifier.fromNamespaceAndPath(
+        Constants.MOD_ID, heldCardBinderStyle(inventory.player).guiTexturePath());
+  }
+
+  private static CardBinderStyle heldCardBinderStyle(Player player) {
+    for (InteractionHand hand : InteractionHand.values()) {
+      if (player.getItemInHand(hand).getItem() instanceof CardBinderItem cardBinderItem) {
+        return cardBinderItem.style();
+      }
+    }
+    return CardBinderStyle.OVERWORLD;
   }
 
   @Override
@@ -87,16 +127,100 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
     this.addRenderableWidget(prevPageButton);
     this.addRenderableWidget(nextPageButton);
     updatePageButtons();
+
+    this.searchBox =
+      new EditBox(this.font, this.leftPos + 152, this.topPos + 10, 116, 12, SEARCH_HINT);
+    this.searchBox.setHint(SEARCH_HINT);
+    this.searchBox.setValue(this.searchQuery);
+    this.searchBox.setResponder(this::onSearchChanged);
+    this.addRenderableWidget(this.searchBox);
+    updateSearchMatches();
+  }
+
+  @Override
+  protected void containerTick() {
+    super.containerTick();
+    updateSearchMatches();
+  }
+
+  @Override
+  public boolean keyPressed(KeyEvent keyEvent) {
+    if (keyEvent.key() != InputConstants.KEY_ESCAPE && this.searchBox.isFocused()) {
+      this.searchBox.keyPressed(keyEvent);
+      return true;
+    }
+    return super.keyPressed(keyEvent);
+  }
+
+  private void onSearchChanged(String value) {
+    this.searchQuery = value.trim().toLowerCase(Locale.ROOT);
+    updateSearchMatches();
+    if (!isSearching() || this.searchMatchCount == 0 || hasSearchMatchOnPage(this.currentPage)) {
+      return;
+    }
+
+    for (int i = 0; i < CardBinderMenu.CONTAINER_SIZE; i++) {
+      if (this.searchMatches[i]) {
+        setPage(i / CardBinderMenu.CARDS_PER_PAGE);
+        return;
+      }
+    }
+  }
+
+  private boolean isSearching() {
+    return !this.searchQuery.isEmpty();
+  }
+
+  private void updateSearchMatches() {
+    this.searchMatchCount = 0;
+    for (int i = 0; i < CardBinderMenu.CONTAINER_SIZE; i++) {
+      this.searchMatches[i] = isSearching() && matchesSearch(this.menu.getSlot(i).getItem());
+      if (this.searchMatches[i]) {
+        this.searchMatchCount++;
+      }
+    }
+  }
+
+  private boolean matchesSearch(ItemStack cardStack) {
+    MobCaptureData data = MobCaptureManager.getMobCaptureData(cardStack);
+    if (data == null) {
+      return false;
+    }
+
+    return containsSearchQuery(cardStack.getHoverName().getString())
+      || containsSearchQuery(data.type())
+      || (data.hasVariant() && containsSearchQuery(data.variant()))
+      || (data.hasColor() && containsSearchQuery(data.color().getName()));
+  }
+
+  private boolean containsSearchQuery(String text) {
+    return text != null && text.toLowerCase(Locale.ROOT).contains(this.searchQuery);
+  }
+
+  private boolean hasSearchMatchOnPage(int page) {
+    int firstSlotIndex = page * CardBinderMenu.CARDS_PER_PAGE;
+    int lastSlotIndex =
+      Math.min(firstSlotIndex + CardBinderMenu.CARDS_PER_PAGE, CardBinderMenu.CONTAINER_SIZE);
+    for (int i = firstSlotIndex; i < lastSlotIndex; i++) {
+      if (this.searchMatches[i]) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void changePage(int delta) {
     int newPage = currentPage + delta;
     if (newPage >= 0 && newPage <= menu.getMaxPage()) {
-      currentPage = newPage;
-      selectedSlotIndex = -1;
-      menu.setCurrentPage(currentPage);
-      updatePageButtons();
+      setPage(newPage);
     }
+  }
+
+  private void setPage(int page) {
+    currentPage = page;
+    selectedSlotIndex = -1;
+    menu.setCurrentPage(currentPage);
+    updatePageButtons();
   }
 
   private void updatePageButtons() {
@@ -120,18 +244,8 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
 
     renderInventorySlotFrames(guiGraphics, x, y);
 
-    // Book background
-    guiGraphics.fill(x, y, x + BOOK_WIDTH, y + BOOK_HEIGHT, COLOR_BOOK_OUTER);
-    guiGraphics.fill(x + 3, y + 3, x + BOOK_WIDTH - 3, y + BOOK_HEIGHT - 3, COLOR_BOOK_INNER);
-    guiGraphics.fill(x + 8, y + 8, x + 133, y + BOOK_HEIGHT - 8, COLOR_PAGE);
-    guiGraphics.fill(x + 147, y + 8, x + BOOK_WIDTH - 8, y + BOOK_HEIGHT - 8, COLOR_PAGE);
-
-    // Spine gradient
-    guiGraphics.fill(x + 133, y + 4, x + 136, y + BOOK_HEIGHT - 4, 0xFF4A3420);
-    guiGraphics.fill(x + 136, y + 4, x + 138, y + BOOK_HEIGHT - 4, 0xFF3A2718);
-    guiGraphics.fill(x + 138, y + 4, x + 142, y + BOOK_HEIGHT - 4, 0xFF2E1E12);
-    guiGraphics.fill(x + 142, y + 4, x + 144, y + BOOK_HEIGHT - 4, 0xFF3A2718);
-    guiGraphics.fill(x + 144, y + 4, x + 147, y + BOOK_HEIGHT - 4, 0xFF4A3420);
+    Graphics.blit(
+      guiGraphics, this.bookTexture, x, y, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BOOK_WIDTH, BOOK_HEIGHT);
 
     renderCardSlotPockets(guiGraphics, x, y);
     renderSelectedHighlight(guiGraphics, x, y);
@@ -179,13 +293,15 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
   }
 
   private void renderSelectedHighlight(GuiGraphicsExtractor guiGraphics, int x, int y) {
-    if (selectedSlotIndex < 0 || selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
+    if (this.selectedSlotIndex < 0 || this.selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
       return;
     }
-    Slot slot = this.menu.getSlot(selectedSlotIndex);
+
+    Slot slot = this.menu.getSlot(this.selectedSlotIndex);
     if (!slot.isActive() || !slot.hasItem()) {
       return;
     }
+
     guiGraphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0x6055FFFF);
   }
 
@@ -203,32 +319,66 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
 
   @Override
   protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-    guiGraphics.text(this.font, this.title, 12, 12, COLOR_PAGE_TEXT, false);
-
     int cardCount = 0;
     for (int i = 0; i < CardBinderMenu.CONTAINER_SIZE; i++) {
       if (this.menu.getSlot(i).hasItem()) {
         cardCount++;
       }
     }
-    String countText = cardCount + "/" + CardBinderMenu.CONTAINER_SIZE;
-    guiGraphics.text(this.font, countText, 128 - this.font.width(countText), 12, 0xFF808080, false);
+    String countText;
+    if (this.isSearching()) {
+      countText = Component.translatable(SEARCH_RESULTS_KEY, this.searchMatchCount).getString();
+    } else {
+      countText = cardCount + "/" + CardBinderMenu.CONTAINER_SIZE;
+    }
+    String titleText = this.font.plainSubstrByWidth(this.title.getString(), 116);
+    guiGraphics.text(this.font, titleText, 12, 12, COLOR_PAGE_TEXT, false);
 
     String pageText = (currentPage + 1) + "/" + (menu.getMaxPage() + 1);
     guiGraphics.text(
-      this.font, pageText, 70 - this.font.width(pageText) / 2, 136, COLOR_PAGE_TEXT, false);
+      this.font, pageText, 70 - this.font.width(pageText) / 2, 131, COLOR_PAGE_TEXT, false);
+    guiGraphics.text(
+      this.font, countText, 70 - this.font.width(countText) / 2, 142, 0xFF808080, false);
 
     renderCardInfo(guiGraphics);
   }
 
-  private void renderCardInfo(GuiGraphicsExtractor guiGraphics) {
-    Minecraft mc = Minecraft.getInstance();
-    if (selectedSlotIndex < 0 || selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
-      String hint = "Hover a card";
-      guiGraphics.text(this.font, hint, 210 - this.font.width(hint) / 2, 75, 0xFFA09080, false);
+  @Override
+  protected void extractSlots(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    super.extractSlots(guiGraphics, mouseX, mouseY);
+    renderSearchMismatchOverlays(guiGraphics);
+  }
+
+  private void renderSearchMismatchOverlays(GuiGraphicsExtractor guiGraphics) {
+    if (!isSearching()) {
       return;
     }
-    Slot slot = this.menu.getSlot(selectedSlotIndex);
+
+    // GuiGraphicsExtractor#nextStratum: items are drawn after all fills of their own stratum.
+    guiGraphics.nextStratum();
+    for (int i = 0; i < CardBinderMenu.CONTAINER_SIZE; i++) {
+      Slot slot = this.menu.getSlot(i);
+      if (slot.isActive() && slot.hasItem() && !this.searchMatches[i]) {
+        guiGraphics.fill(
+          slot.x, slot.y, slot.x + 16, slot.y + 16, COLOR_SEARCH_MISMATCH_OVERLAY);
+      }
+    }
+  }
+
+  private void renderCardInfo(GuiGraphicsExtractor guiGraphics) {
+    Minecraft mc = Minecraft.getInstance();
+    if (this.selectedSlotIndex < 0 || this.selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
+      guiGraphics.text(
+        this.font,
+        HOVER_HINT,
+        RIGHT_PAGE_TEXT_X + RIGHT_PAGE_TEXT_WIDTH / 2 - this.font.width(HOVER_HINT) / 2,
+        75,
+        0xFFA09080,
+        false);
+      return;
+    }
+
+    Slot slot = this.menu.getSlot(this.selectedSlotIndex);
     if (!slot.hasItem()) {
       return;
     }
@@ -237,63 +387,73 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
     if (mc.level == null) {
       return;
     }
+
     MobCaptureData data = MobCaptureManager.getMobCaptureData(cardStack, mc.level);
     if (data == null) {
       return;
     }
 
-    int rightX = 155;
-    drawWordWrap(
-      guiGraphics, cardStack.getHoverName().getString(), rightX, 14, 110, COLOR_PAGE_TEXT);
+    int nameY = CARD_NAME_Y;
+    for (FormattedCharSequence nameLine : cardNameLines(cardStack)) {
+      guiGraphics.text(this.font, nameLine, RIGHT_PAGE_TEXT_X, nameY, COLOR_PAGE_TEXT, false);
+      nameY += LINE_HEIGHT;
+    }
 
-    int infoY = 110;
+    int infoY = infoTop(data);
     if (data.rarity() != null) {
       int color =
         switch (data.rarity()) {
-          case UNCOMMON -> 0xFF55FF55;
-          case RARE -> 0xFF5555FF;
-          case EPIC -> 0xFFAA00AA;
-          default -> 0xFF808080;
+          case UNCOMMON -> 0xFF2F7A2F;
+          case RARE -> 0xFF3048B0;
+          case EPIC -> 0xFF8A2BA8;
+          default -> 0xFF707070;
         };
-      guiGraphics.text(this.font, data.rarity().name(), rightX, infoY, color, false);
-      infoY += 11;
+      Component rarityText =
+        Component.translatable(
+          Constants.TEXT_PREFIX + "rarity." + data.rarity().getSerializedName());
+      guiGraphics.text(this.font, rarityText, RIGHT_PAGE_TEXT_X, infoY, color, false);
     }
+    String cardIdText = "#" + data.getCardId();
+    guiGraphics.text(
+      this.font,
+      cardIdText,
+      RIGHT_PAGE_TEXT_X + RIGHT_PAGE_TEXT_WIDTH - this.font.width(cardIdText),
+      infoY,
+      0xFF8C8070,
+      false);
+    infoY += LINE_HEIGHT;
     if (data.type() != null) {
       String typeText =
         data.type().length() > 20 ? data.type().substring(0, 20) + "..." : data.type();
-      guiGraphics.text(this.font, typeText, rightX, infoY, 0xFF808080, false);
-      infoY += 11;
+      guiGraphics.text(this.font, typeText, RIGHT_PAGE_TEXT_X, infoY, 0xFF808080, false);
+      infoY += LINE_HEIGHT;
     }
     if (data.hasVariant()) {
-      guiGraphics.text(this.font, data.variant(), rightX, infoY, 0xFF808080, false);
-      infoY += 11;
+      guiGraphics.text(this.font, data.variant(), RIGHT_PAGE_TEXT_X, infoY, 0xFF808080, false);
+      infoY += LINE_HEIGHT;
     }
     if (data.hasColor()) {
-      guiGraphics.text(this.font, data.color().getName(), rightX, infoY, 0xFF808080, false);
-      infoY += 11;
+      guiGraphics.text(
+        this.font, data.color().getName(), RIGHT_PAGE_TEXT_X, infoY, 0xFF808080, false);
     }
-    guiGraphics.text(this.font, "#" + data.getCardId(), rightX, infoY, 0xFFA0A0A0, false);
   }
 
-  private void drawWordWrap(
-    GuiGraphicsExtractor guiGraphics, String text, int x, int y, int maxWidth, int color) {
-    if (this.font.width(text) <= maxWidth) {
-      guiGraphics.text(this.font, text, x, y, color, false);
-      return;
+  private List<FormattedCharSequence> cardNameLines(ItemStack cardStack) {
+    return this.font.split(cardStack.getHoverName(), RIGHT_PAGE_TEXT_WIDTH);
+  }
+
+  private static int infoTop(MobCaptureData data) {
+    int infoLineCount = 1;
+    if (data.type() != null) {
+      infoLineCount++;
     }
-    StringBuilder line = new StringBuilder();
-    int lineY = y;
-    for (String word : text.split(" ")) {
-      if (this.font.width(line + word) > maxWidth && !line.isEmpty()) {
-        guiGraphics.text(this.font, line.toString().trim(), x, lineY, color, false);
-        lineY += 10;
-        line = new StringBuilder();
-      }
-      line.append(word).append(" ");
+    if (data.hasVariant()) {
+      infoLineCount++;
     }
-    if (!line.isEmpty()) {
-      guiGraphics.text(this.font, line.toString().trim(), x, lineY, color, false);
+    if (data.hasColor()) {
+      infoLineCount++;
     }
+    return PAGE_TEXT_BOTTOM - infoLineCount * LINE_HEIGHT;
   }
 
   private void renderRightPagePreview(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
@@ -305,39 +465,61 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
       }
     }
 
-    if (selectedSlotIndex < 0 || selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
+    if (this.selectedSlotIndex < 0 || this.selectedSlotIndex >= CardBinderMenu.CONTAINER_SIZE) {
       return;
     }
-    Slot slot = this.menu.getSlot(selectedSlotIndex);
+
+    Slot slot = this.menu.getSlot(this.selectedSlotIndex);
     if (!slot.hasItem()) {
-      selectedSlotIndex = -1;
+      this.selectedSlotIndex = -1;
       return;
     }
-    updatePreviewEntity(slot.getItem());
-    if (previewEntity instanceof LivingEntity livingEntity) {
-      float scale = EntityScalingManager.getUIScale(previewEntity) * 2.4f;
-      int scaledSize = Math.round(scale);
 
-      int entityAreaLeft = this.leftPos + 165;
-      int entityAreaTop = this.topPos + 18;
-      int entityAreaRight = this.leftPos + 255;
-      int entityAreaBottom = this.topPos + 110;
-
-      float entityHeight = livingEntity.getBbHeight();
-      float yOffset = entityHeight < 1.5F ? 0.5F : 0.0625F;
-
-      InventoryScreen.extractEntityInInventoryFollowsMouse(
-        guiGraphics,
-        entityAreaLeft,
-        entityAreaTop,
-        entityAreaRight,
-        entityAreaBottom,
-        scaledSize,
-        yOffset,
-        mouseX,
-        mouseY,
-        livingEntity);
+    ItemStack cardStack = slot.getItem();
+    this.updatePreviewEntity(cardStack);
+    Minecraft minecraft = Minecraft.getInstance();
+    if (!(this.previewEntity instanceof LivingEntity livingEntity) || minecraft.level == null) {
+      return;
     }
+
+    MobCaptureData data = MobCaptureManager.getMobCaptureData(cardStack, minecraft.level);
+    if (data == null) {
+      return;
+    }
+
+    int previewTop = CARD_NAME_Y + cardNameLines(cardStack).size() * LINE_HEIGHT + 2;
+    int previewBottom = infoTop(data) - 3;
+    boolean isFlyingMob = livingEntity instanceof Ghast || livingEntity instanceof Phantom;
+    float entityHeight = livingEntity.getBbHeight();
+    float visualHeight =
+      isFlyingMob ? entityHeight * FLYING_MOB_VISUAL_HEIGHT_FACTOR : entityHeight;
+    int scale =
+      Math.round(
+        EntityPreviewScale.fitPixelsPerBlock(
+          livingEntity.getBbWidth(),
+          visualHeight,
+          RIGHT_PAGE_TEXT_WIDTH,
+          previewBottom - previewTop));
+    if (scale <= 0) {
+      return;
+    }
+
+    int anchorLift = isFlyingMob ? Math.round(entityHeight * FLYING_MOB_ANCHOR_LIFT * scale) : 0;
+    int areaTop = this.topPos + previewTop;
+    int areaBottom = this.topPos + previewBottom + 2;
+    int anchorY = this.topPos + previewBottom - anchorLift;
+    float verticalOffset = (anchorY - (areaTop + areaBottom) / 2.0F) / scale - entityHeight / 2.0F;
+    InventoryScreen.extractEntityInInventoryFollowsMouse(
+      guiGraphics,
+      this.leftPos + RIGHT_PAGE_TEXT_X - 6,
+      areaTop,
+      this.leftPos + RIGHT_PAGE_TEXT_X + RIGHT_PAGE_TEXT_WIDTH + 6,
+      areaBottom,
+      scale,
+      verticalOffset,
+      mouseX,
+      mouseY,
+      livingEntity);
   }
 
   private void updatePreviewEntity(ItemStack cardStack) {
@@ -359,7 +541,8 @@ public class CardBinderScreen<T extends CardBinderMenu> extends AbstractContaine
     }
     MobCaptureData data = MobCaptureManager.getMobCaptureData(cardStack, mc.level);
     if (data != null && data.entityType() != null) {
-      previewEntity = data.entityType().create(mc.level, EntitySpawnReason.EVENT);
+      previewEntity =
+        data.entityType().create(mc.level, new EntitySpawnRequest(EntitySpawnReason.EVENT, true));
       if (previewEntity != null) {
         RendererManager.assignRenderEntityId(previewEntity);
         if (data.hasData()) {
