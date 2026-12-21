@@ -30,7 +30,7 @@ plugins {
 
 apply plugin: 'java'
 
-def ghostRefScript = file(findProperty('ghostRefIndex') ?: '')
+def ghostRefScript = file("${findProperty('ghostRefIndex')}/gradle/ghost-ref-minecraft-${minecraft_version}.gradle")
 if (ghostRefScript.exists()) apply from: ghostRefScript
 
 tasks.register('allGameTests') {
