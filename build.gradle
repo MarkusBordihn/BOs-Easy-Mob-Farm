@@ -28,7 +28,7 @@ plugins {
   id "org.jetbrains.gradle.plugin.idea-ext" version "1.3"
 }
 
-def ghostRefScript = file(findProperty('ghostRefIndex') ?: '')
+def ghostRefScript = file("${findProperty('ghostRefIndex')}/gradle/ghost-ref-minecraft-${minecraft_version}.gradle")
 if (ghostRefScript.exists()) apply from: ghostRefScript
 
 apply from: 'gradle/tasks/generateMobCaptureCardItem.gradle'
