@@ -97,6 +97,9 @@ tasks.register('publishMods') {
   dependsOn 'fullCheck', 'publishModrinth', 'publishDelay', 'publishCurseForge'
 }
 
+def ghostRefScript = file("${findProperty('ghostRefIndex')}/gradle/ghost-ref-minecraft-${minecraft_version}.gradle")
+if (ghostRefScript.isFile()) apply from: ghostRefScript
+
 subprojects {
 
   apply plugin: 'java'
