@@ -150,21 +150,24 @@ public class MobEntityData {
   }
 
   public static CompoundTag getMobEntityData(LivingEntity livingEntity) {
-    CompoundTag compoundTag = new CompoundTag();
-    livingEntity.saveWithoutId(compoundTag);
+    // hack (aspirin): I don't want any data
+    return new CompoundTag();
 
-    // Check if entity is dead or dying and restore health.
-    if (livingEntity.isDeadOrDying()) {
-      compoundTag.putFloat(HEALTH_TAG, livingEntity.getMaxHealth());
-    }
-
-    // Clean up compound tag for better stackability, if it has no custom name.
-    compoundTag = removeSafeToRemoveBaseTags(compoundTag);
-    if (!livingEntity.hasCustomName()) {
-      compoundTag = removeUnsafeToRemoveBaseTags(compoundTag);
-    }
-
-    return compoundTag;
+//     CompoundTag compoundTag = new CompoundTag();
+//     livingEntity.saveWithoutId(compoundTag);
+//
+//     // Check if entity is dead or dying and restore health.
+//     if (livingEntity.isDeadOrDying()) {
+//       compoundTag.putFloat(HEALTH_TAG, livingEntity.getMaxHealth());
+//     }
+//
+//     // Clean up compound tag for better stackability, if it has no custom name.
+//     compoundTag = removeSafeToRemoveBaseTags(compoundTag);
+//     if (!livingEntity.hasCustomName()) {
+//       compoundTag = removeUnsafeToRemoveBaseTags(compoundTag);
+//     }
+//
+//     return compoundTag;
   }
 
   public static CompoundTag getMobEntityData(CompoundTag compoundTag) {
